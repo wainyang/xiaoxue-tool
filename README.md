@@ -1,34 +1,32 @@
-# 实用网页工具合集 (Web Tools)
+# 小学生学习网页工具合集 (Web Tools)
 
-纯静态 HTML/JS 网页工具合集，无需后端服务器，可直接部署到 **GitHub Pages**、Cloudflare Pages 或本地打开使用。
+纯静态 HTML/JS 网页工具合集，无需后端服务器，可直接部署到 **GitHub Pages** 或本地打开使用。
 
 ## 目录结构
 
 ```text
 web-tools/
-├── index.html                  # 工具合集导航首页
-├── README.md                   # 项目说明
-├── .gitignore                  # Git 忽略文件
+├── index.html                        # 工具合集导航首页（含分类筛选与搜索）
+├── README.md                         # 项目说明
+├── .gitignore                        # Git 忽略文件
 └── tools/
-    └── hanzi-dictation.html    # 汉字拼音田字格默写生成器
+    ├── hanzi-dictation.html          # 汉字拼音田字格默写生成器
+    ├── math-practice.html            # 小学生口算题卡生成器
+    ├── english-words.html            # 小学英语单词四线三格默写卡
+    ├── multiplication-table.html     # 九九乘法口诀互动练习
+    └── homework-checklist.html       # 小学生每日作业打卡与专注钟
 ```
 
-## 已收录工具
+## 已收录工具（5 款）
 
-1. **汉字拼音田字格默写生成器**（`tools/hanzi-dictation.html`）
-   - 输入汉字自动标注拼音与四线三格（支持点击手动修改多音字读音）
-   - 第一个田字格为红色示例字，后面可自定义 1–11 个空白田字格
-   - 支持紧凑省纸排版、多档方格尺寸、多种标准楷体/手写字体
-   - 支持导出 2480×3508 高清 A4 图片（PNG）与 A4 排版 PDF
+1. **汉字拼音田字格默写生成器**（`tools/hanzi-dictation.html`）：自动注音、四线三格、红色示例字、自定义空白格、标准楷体与手写体、A4 图片/PDF 导出。
+2. **小学生口算题卡生成器**（`tools/math-practice.html`）：10/20/100 以内加减乘除、自动生成答案页、A4 图片/PDF 导出。
+3. **小学英语单词四线三格默写卡**（`tools/english-words.html`）：四线三格描红、看中默英/看英写中、点击朗读发音、A4 图片/PDF 导出。
+4. **九九乘法口诀互动练习**（`tools/multiplication-table.html`）：点读口诀表、遮罩背诵自测、10 题趣味闯关。
+5. **小学生每日作业打卡与专注钟**（`tools/homework-checklist.html`）：学科任务打卡、星星进度条、专注倒计时、支持打印打卡表。
 
-## 如何上传到 GitHub 并开启在线访问
+## 部署到 GitHub Pages
 
-1. 在 GitHub 新建一个仓库（例如 `web-tools`）。
-2. 将本目录下的所有文件上传（或 `git push`）到仓库根目录。
-3. 进入仓库 **Settings → Pages**，将 Source 设为 **Deploy from a branch**，Branch 选择 `main` / `/ (root)` 并保存。
-4. 等待约 1 分钟，即可通过 `https://<你的用户名>.github.io/web-tools/` 在手机或电脑上直接使用。
-
-## 如何添加新工具
-
-1. 将新的单文件网页工具放入 `tools/` 目录（例如 `tools/my-tool.html`）。
-2. 打开 `index.html`，在 `TOOLS` 数组中按格式追加一条工具配置即可自动显示在首页。
+1. 将本目录文件推送至 GitHub 仓库（如 `web-tools`）。
+2. 进入仓库 **Settings → Pages**，Source 选择 **Deploy from a branch**，Branch 选择 `main` / `/ (root)` 并保存。
+3. 等待约 1 分钟，即可通过 `https://<你的用户名>.github.io/web-tools/` 在手机或电脑上使用。

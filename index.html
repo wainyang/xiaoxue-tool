@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实用网页工具合集</title>
+  <title>小学生学习网页工具合集</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -20,7 +20,7 @@
   <header class="bg-white border-b border-stone-200">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">实用网页工具合集</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">小学生学习网页工具合集</h1>
         <p class="text-sm text-slate-500 mt-1">轻量、免安装、开箱即用的个人网页小工具集合</p>
       </div>
       <div class="relative w-full sm:w-64">
@@ -55,12 +55,52 @@
       {
         id: 'hanzi-dictation',
         title: '汉字拼音田字格默写生成器',
-        desc: '输入汉字自动标注拼音与四线三格，红色示例字搭配自定义空白田字格，支持省纸排版、多款楷书/手写字体，以及高清 A4 图片与 PDF 导出。',
-        category: '学习教育',
+        desc: '输入汉字自动标注拼音与四线三格，红色示例字搭配自定义空白田字格，支持省纸排版、标准楷体与手写字体，以及高清 A4 图片与 PDF 导出。',
+        category: '语文',
         icon: '默',
         color: '#D93829',
         path: './tools/hanzi-dictation.html',
         tags: ['拼音', '田字格', 'A4打印', 'PDF']
+      },
+      {
+        id: 'math-practice',
+        title: '小学生口算题卡生成器',
+        desc: '支持 10/20/100 以内加减法、表内乘除法及混合运算，自由设置题量与列数，一键生成 A4 口算练习卷与家长批改答案页。',
+        category: '数学',
+        icon: '算',
+        color: '#2563EB',
+        path: './tools/math-practice.html',
+        tags: ['口算', '加减乘除', '答案页', 'PDF']
+      },
+      {
+        id: 'english-words',
+        title: '小学英语单词四线三格默写卡',
+        desc: '输入英语单词与中文释义，支持标准英语语音朗读、描红抄写、看中默英/看英写中，一键导出 A4 图片或 PDF。',
+        category: '英语',
+        icon: 'Aa',
+        color: '#059669',
+        path: './tools/english-words.html',
+        tags: ['四线三格', '单词听写', '语音朗读']
+      },
+      {
+        id: 'multiplication-table',
+        title: '九九乘法口诀互动练习',
+        desc: '支持点读背诵九九乘法口诀表、遮罩得数自测，以及 10 题一轮的随机趣味闯关测验，帮低年级孩子轻松熟记口诀。',
+        category: '数学',
+        icon: '×',
+        color: '#D97706',
+        path: './tools/multiplication-table.html',
+        tags: ['九九乘法', '点读', '闯关测验']
+      },
+      {
+        id: 'homework-checklist',
+        title: '小学生每日作业打卡与专注钟',
+        desc: '按学科规划每日作业与阅读运动任务，完成点亮星星奖励，内置 15/20/25 分钟专注倒计时，并支持直接打印纸质打卡表。',
+        category: '习惯养成',
+        icon: '✓',
+        color: '#7C3AED',
+        path: './tools/homework-checklist.html',
+        tags: ['作业打卡', '专注计时', '可打印']
       }
     ];
 
