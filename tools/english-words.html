@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小学英语单词四线三格默写卡</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #F6F4EF;
+      color: #1E293B;
+    }
+    .a4-viewport { width: 100%; overflow-x: auto; padding: 12px 0 32px; }
+    .a4-page {
+      width: 794px;
+      min-height: 1123px;
+      margin: 0 auto 24px auto;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
+      box-sizing: border-box;
+      padding: 40px 44px;
+      display: flex;
+      flex-direction: column;
+      transform-origin: top left;
+    }
+    .four-line-box {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .four-line-box svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .four-line-word {
+      position: relative;
+      z-index: 1;
+      font-family: "Comic Sans MS", "Inter", Arial, sans-serif;
+      font-size: 21px;
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .a4-viewport { padding: 0 !important; overflow: visible !important; }
+      .a4-page {
+        box-shadow: none !important; border-radius: 0 !important; margin: 0 !important;
+        width: 210mm !important; height: 297mm !important; min-height: 297mm !important;
+        page-break-after: always; break-after: page; transform: none !important;
+      }
+      .a4-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="no-print bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1">← 合集</a>
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shadow-sm">Aa</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">小学英语单词四线三格默写卡</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">支持英文朗读发音、中英互默与四线三格描红，导出 A4 图片与 PDF</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-export-png" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm">导出 A4 图片</button>
+        <button id="btn-export-pdf" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-sm">导出 PDF</button>
+        <button id="btn-print" type="button" class="px-3 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm">打印</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section class="no-print lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4 lg:sticky lg:top-20">
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="words-input" class="text-sm font-semibold text-slate-800">输入单词（每行一个）</label>
+          <span id="word-count" class="text-xs text-slate-500">共 8 个单词</span>
+        </div>
+        <textarea id="words-input" rows="7" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-emerald-600 resize-y" placeholder="格式：单词 中文释义（空格或逗号分隔）&#10;apple 苹果&#10;banana 香蕉">apple 苹果
+banana 香蕉
+orange 橙子
+pencil 铅笔
+school 学校
+teacher 老师
+friend 朋友
+morning 早晨</textarea>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700" data-text="apple 苹果&#10;banana 香蕉&#10;orange 橙子&#10;grape 葡萄&#10;peach 桃子&#10;pear 梨">水果</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700" data-text="cat 小猫&#10;dog 小狗&#10;bird 小鸟&#10;duck 鸭子&#10;rabbit 兔子&#10;panda 熊猫">动物</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700" data-text="Monday 星期一&#10;Tuesday 星期二&#10;Wednesday 星期三&#10;Thursday 星期四&#10;Friday 星期五">星期</button>
+        </div>
+      </div>
+
+      <button id="btn-generate" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+        生成单词默写卡
+      </button>
+
+      <div class="border-t border-stone-100 pt-4 space-y-3">
+        <div>
+          <label for="mode-select" class="block text-xs font-medium text-slate-600 mb-1.5">练习模式</label>
+          <select id="mode-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white">
+            <option value="copy" selected>描红抄写（1 遍英文示例 + 空白四线格）</option>
+            <option value="zh2en">看中文默英文（隐藏英文）</option>
+            <option value="en2zh">看英文写中文（隐藏中文）</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="repeat-range" class="text-xs font-medium text-slate-600">空白抄写格数量</label>
+            <span id="repeat-val" class="text-xs font-bold text-emerald-700">2 格</span>
+          </div>
+          <input id="repeat-range" type="range" min="1" max="3" value="2" class="w-full accent-emerald-600 cursor-pointer" />
+        </div>
+
+        <div>
+          <label for="title-input" class="block text-xs font-medium text-slate-600 mb-1.5">默写卡标题</label>
+          <input id="title-input" type="text" value="小学英语单词默写卡" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700" />
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-emerald-50 border border-emerald-200/70 px-3 py-2 text-xs text-emerald-800">
+        提示：在预览区点击任意英文单词或小喇叭图标，可直接听标准英语朗读！
+      </div>
+    </section>
+
+    <section class="lg:col-span-8 flex flex-col items-center w-full overflow-hidden">
+      <div class="no-print w-full flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-medium text-slate-500">A4 实时预览（210mm × 297mm）</span>
+        <span id="page-summary" class="text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-full border border-stone-200">共 1 页</span>
+      </div>
+      <div id="a4-viewport" class="a4-viewport">
+        <div id="pages-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      const A4_W = 794, A4_H = 1123;
+      const EXPORT_W = 2480, EXPORT_H = 3508;
+      const state = {
+        items: [],
+        mode: 'copy', // 'copy' | 'zh2en' | 'en2zh'
+        repeats: 2,
+        title: '小学英语单词默写卡'
+      };
+
+      const wordsInput = document.getElementById('words-input');
+      const wordCount = document.getElementById('word-count');
+      const modeSelect = document.getElementById('mode-select');
+      const repeatRange = document.getElementById('repeat-range');
+      const repeatVal = document.getElementById('repeat-val');
+      const titleInput = document.getElementById('title-input');
+      const btnGenerate = document.getElementById('btn-generate');
+      const btnExportPng = document.getElementById('btn-export-png');
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      const btnPrint = document.getElementById('btn-print');
+      const pagesContainer = document.getElementById('pages-container');
+      const pageSummary = document.getElementById('page-summary');
+      const a4Viewport = document.getElementById('a4-viewport');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+          toastEl.classList.remove('opacity-100');
+        }, 2400);
+      }
+
+      function speakWord(word) {
+        if (!('speechSynthesis' in window)) {
+          showToast('当前浏览器不支持语音朗读');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = 'en-US';
+          u.rate = 0.85;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function parseWords() {
+        const lines = wordsInput.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        state.items = lines.map((line) => {
+          const parts = line.split(/[\s,，:：]+/);
+          const word = parts[0] || '';
+          const meaning = parts.slice(1).join(' ') || '';
+          return { word, meaning };
+        }).filter(it => it.word);
+        wordCount.textContent = `共 ${state.items.length} 个单词`;
+      }
+
+      function buildPages() {
+        const perPage = 13;
+        const pages = [];
+        for (let i = 0; i < state.items.length; i += perPage) {
+          pages.push(state.items.slice(i, i + perPage));
+        }
+        if (pages.length === 0) pages.push([]);
+        return pages;
+      }
+
+      function renderPages() {
+        const pages = buildPages();
+        pageSummary.textContent = `共 ${pages.length} 页`;
+        pagesContainer.innerHTML = '';
+
+        pages.forEach((items, pIdx) => {
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page';
+          pageEl.innerHTML = `
+            <div class="mb-5">
+              <h2 class="text-center text-2xl font-bold text-slate-800">${escapeHtml(state.title || '小学英语单词默写卡')}</h2>
+              <div class="mt-3 flex items-center justify-between text-xs text-slate-600 border-b border-stone-300 pb-2">
+                <span>姓名：____________</span>
+                <span>班级：____________</span>
+                <span>日期：____________</span>
+                <span>得分：________</span>
+              </div>
+            </div>
+            <div class="flex-1 flex flex-col gap-3.5" id="rows-p-${pIdx}"></div>
+            <div class="mt-auto pt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <span>共 ${state.items.length} 词</span>
+              <span>第 ${pIdx + 1} / ${pages.length} 页</span>
+            </div>
+          `;
+          const rowsWrap = pageEl.querySelector(`#rows-p-${pIdx}`);
+
+          items.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3';
+
+            const leftInfo = document.createElement('div');
+            leftInfo.className = 'w-32 shrink-0 flex items-center gap-1.5';
+            const speakBtn = document.createElement('button');
+            speakBtn.type = 'button';
+            speakBtn.className = 'no-print text-emerald-600 hover:bg-emerald-50 rounded p-1 text-xs shrink-0';
+            speakBtn.title = '点击朗读';
+            speakBtn.textContent = '🔊';
+            speakBtn.addEventListener('click', () => speakWord(item.word));
+
+            const meaningSpan = document.createElement('span');
+            meaningSpan.className = 'text-sm font-medium text-slate-700 truncate';
+            if (state.mode === 'en2zh') {
+              meaningSpan.textContent = '____________';
+              meaningSpan.className = 'text-sm text-slate-300';
+            } else {
+              meaningSpan.textContent = item.meaning || '—';
+            }
+
+            leftInfo.appendChild(speakBtn);
+            leftInfo.appendChild(meaningSpan);
+            row.appendChild(leftInfo);
+
+            const gridsWrap = document.createElement('div');
+            gridsWrap.className = 'flex-1 grid gap-2.5';
+            const totalCols = (state.mode === 'zh2en' ? state.repeats : 1 + state.repeats);
+            gridsWrap.style.gridTemplateColumns = `repeat(${totalCols}, minmax(0, 1fr))`;
+
+            for (let c = 0; c < totalCols; c++) {
+              const box = document.createElement('div');
+              box.className = 'four-line-box';
+              box.innerHTML = `
+                <svg viewBox="0 0 200 44" preserveAspectRatio="none">
+                  <line x1="0" y1="4" x2="200" y2="4" stroke="#94A3B8" stroke-width="1"/>
+                  <line x1="0" y1="16" x2="200" y2="16" stroke="#CBD5E1" stroke-width="0.9" stroke-dasharray="4,3"/>
+                  <line x1="0" y1="28" x2="200" y2="28" stroke="#E11D48" stroke-width="0.9" stroke-dasharray="4,3"/>
+                  <line x1="0" y1="40" x2="200" y2="40" stroke="#94A3B8" stroke-width="1"/>
+                </svg>
+              `;
+              if (c === 0 && state.mode !== 'zh2en') {
+                const w = document.createElement('span');
+                w.className = 'four-line-word text-rose-600/85 cursor-pointer';
+                w.textContent = item.word;
+                w.addEventListener('click', () => speakWord(item.word));
+                box.appendChild(w);
+              }
+              gridsWrap.appendChild(box);
+            }
+
+            row.appendChild(gridsWrap);
+            rowsWrap.appendChild(row);
+          });
+
+          pagesContainer.appendChild(pageEl);
+        });
+        scalePreview();
+      }
+
+      function scalePreview() {
+        const vw = a4Viewport.clientWidth;
+        const wrappers = pagesContainer.querySelectorAll('.a4-page');
+        if (vw < A4_W + 16) {
+          const s = Math.max(0.35, (vw - 8) / A4_W);
+          wrappers.forEach((el) => {
+            el.style.transform = `scale(${s})`;
+            el.style.marginBottom = `${24 - A4_H * (1 - s)}px`;
+          });
+        } else {
+          wrappers.forEach((el) => {
+            el.style.transform = '';
+            el.style.marginBottom = '24px';
+          });
+        }
+      }
+
+      function renderPageToCanvas(items, pIdx, totalPages) {
+        const canvas = document.createElement('canvas');
+        canvas.width = EXPORT_W;
+        canvas.height = EXPORT_H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+        ctx.scale(EXPORT_W / A4_W, EXPORT_H / A4_H);
+
+        const padX = 44, padTop = 40;
+        const contentW = A4_W - padX * 2;
+        let y = padTop;
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(state.title || '小学英语单词默写卡', A4_W / 2, y);
+        y += 38;
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ['姓名：____________', '班级：____________', '日期：____________', '得分：________'].forEach((m, i) => {
+          ctx.fillText(m, padX + i * (contentW / 4), y);
+        });
+        y += 20;
+        ctx.strokeStyle = '#D6D3D1';
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(A4_W - padX, y);
+        ctx.stroke();
+        y += 22;
+
+        const leftW = 115;
+        const gridAreaW = contentW - leftW;
+        const totalCols = (state.mode === 'zh2en' ? state.repeats : 1 + state.repeats);
+        const colGap = 10;
+        const boxW = (gridAreaW - (totalCols - 1) * colGap) / totalCols;
+        const boxH = 44;
+        const rowStep = 66;
+
+        items.forEach((item, idx) => {
+          const ry = y + idx * rowStep;
+          ctx.fillStyle = state.mode === 'en2zh' ? '#CBD5E1' : '#334155';
+          ctx.font = '500 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(state.mode === 'en2zh' ? '____________' : (item.meaning || '—'), padX, ry + boxH / 2);
+
+          for (let c = 0; c < totalCols; c++) {
+            const bx = padX + leftW + c * (boxW + colGap);
+            const lines = [
+              { off: 4, color: '#94A3B8', dash: [] },
+              { off: 16, color: '#CBD5E1', dash: [4, 3] },
+              { off: 28, color: '#E11D48', dash: [4, 3] },
+              { off: 40, color: '#94A3B8', dash: [] }
+            ];
+            lines.forEach((ln) => {
+              ctx.save();
+              ctx.strokeStyle = ln.color;
+              ctx.lineWidth = 0.9;
+              ctx.setLineDash(ln.dash);
+              ctx.beginPath();
+              ctx.moveTo(bx, ry + ln.off);
+              ctx.lineTo(bx + boxW, ry + ln.off);
+              ctx.stroke();
+              ctx.restore();
+            });
+
+            if (c === 0 && state.mode !== 'zh2en') {
+              ctx.fillStyle = '#E11D48';
+              ctx.font = '20px "Comic Sans MS", Arial, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'alphabetic';
+              ctx.fillText(item.word, bx + 6, ry + 28);
+            }
+          }
+        });
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`共 ${state.items.length} 词`, padX, A4_H - 36);
+        ctx.textAlign = 'right';
+        ctx.fillText(`第 ${pIdx + 1} / ${totalPages} 页`, A4_W - padX, A4_H - 36);
+        return canvas;
+      }
+
+      function exportImages() {
+        if (state.items.length === 0) { showToast('请先输入单词'); return; }
+        const pages = buildPages();
+        pages.forEach((items, idx) => {
+          const canvas = renderPageToCanvas(items, idx, pages.length);
+          const url = canvas.toDataURL('image/png');
+          setTimeout(() => {
+            const a = document.createElement('a');
+            a.download = `${state.title || '英语单词默写卡'}_第${idx + 1}页_A4.png`;
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }, idx * 250);
+        });
+        showToast(`已导出 ${pages.length} 张 A4 高清图片`);
+      }
+
+      function exportPdf() {
+        if (state.items.length === 0) { showToast('请先输入单词'); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+        const pages = buildPages();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        pages.forEach((items, idx) => {
+          if (idx > 0) pdf.addPage('a4', 'portrait');
+          const canvas = renderPageToCanvas(items, idx, pages.length);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+        });
+        pdf.save(`${state.title || '英语单词默写卡'}.pdf`);
+        showToast(`已导出 PDF（共 ${pages.length} 页）`);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      wordsInput.addEventListener('input', parseWords);
+      btnGenerate.addEventListener('click', () => { parseWords(); renderPages(); showToast('已更新单词默写卡'); });
+      modeSelect.addEventListener('change', (e) => { state.mode = e.target.value; renderPages(); });
+      repeatRange.addEventListener('input', (e) => {
+        state.repeats = parseInt(e.target.value, 10);
+        repeatVal.textContent = `${state.repeats} 格`;
+        renderPages();
+      });
+      titleInput.addEventListener('input', (e) => { state.title = e.target.value; renderPages(); });
+      document.querySelectorAll('.sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wordsInput.value = btn.getAttribute('data-text') || '';
+          parseWords();
+          renderPages();
+        });
+      });
+      btnExportPng.addEventListener('click', exportImages);
+      btnExportPdf.addEventListener('click', exportPdf);
+      btnPrint.addEventListener('click', () => window.print());
+      window.addEventListener('resize', scalePreview);
+
+      window.addEventListener('load', () => { parseWords(); renderPages(); });
+    })();
+  </script>
+</body>
+</html>

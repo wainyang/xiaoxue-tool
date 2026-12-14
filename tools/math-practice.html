@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小学生口算题卡生成器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #F6F4EF;
+      color: #1E293B;
+    }
+    .a4-viewport {
+      width: 100%;
+      overflow-x: auto;
+      padding: 12px 0 32px;
+    }
+    .a4-page {
+      width: 794px;
+      min-height: 1123px;
+      margin: 0 auto 24px auto;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
+      box-sizing: border-box;
+      padding: 40px 48px;
+      display: flex;
+      flex-direction: column;
+      transform-origin: top left;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .a4-viewport { padding: 0 !important; overflow: visible !important; }
+      .a4-page {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        page-break-after: always;
+        break-after: page;
+        transform: none !important;
+      }
+      .a4-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="no-print bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1">← 合集</a>
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg font-bold shadow-sm">算</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">小学生口算题卡生成器</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">加减乘除自由组合，一键生成 A4 口算练习卷与答案页</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-export-png" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm">导出 A4 图片</button>
+        <button id="btn-export-pdf" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-sm">导出 PDF</button>
+        <button id="btn-print" type="button" class="px-3 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm">打印</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section class="no-print lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4 lg:sticky lg:top-20">
+      <div>
+        <label for="mode-select" class="block text-sm font-semibold text-slate-800 mb-1.5">题型与难度</label>
+        <select id="mode-select" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-slate-700 bg-white focus:outline-none focus:border-blue-600">
+          <option value="addsub10">10 以内加减法（一年级）</option>
+          <option value="addsub20" selected>20 以内加减法（一年级）</option>
+          <option value="addsub100">100 以内加减法（二年级）</option>
+          <option value="mul9">九九表内乘法（二年级）</option>
+          <option value="div9">九九表内除法（二年级）</option>
+          <option value="muldiv9">表内乘除混合（二年级）</option>
+          <option value="mix100">100 以内加减乘除混合（三年级）</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="count-select" class="block text-xs font-medium text-slate-600 mb-1.5">题目数量</label>
+          <select id="count-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white">
+            <option value="30">30 题</option>
+            <option value="45">45 题</option>
+            <option value="60" selected>60 题（推荐满页）</option>
+            <option value="80">80 题</option>
+            <option value="100">100 题</option>
+          </select>
+        </div>
+        <div>
+          <label for="cols-select" class="block text-xs font-medium text-slate-600 mb-1.5">每行列数</label>
+          <select id="cols-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white">
+            <option value="3" selected>3 列（宽松）</option>
+            <option value="4">4 列（省纸）</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="title-input" class="block text-xs font-medium text-slate-600 mb-1.5">试卷标题</label>
+        <input id="title-input" type="text" value="每日口算练习卡" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs text-slate-700" />
+      </div>
+
+      <label class="flex items-center justify-between cursor-pointer pt-1">
+        <span class="text-xs font-medium text-slate-700">附带单独答案页（方便家长批改）</span>
+        <input id="toggle-answer" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+      </label>
+
+      <button id="btn-generate" type="button" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+        换一组新题目
+      </button>
+    </section>
+
+    <section class="lg:col-span-8 flex flex-col items-center w-full overflow-hidden">
+      <div class="no-print w-full flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-medium text-slate-500">A4 实时预览（210mm × 297mm）</span>
+        <span id="page-summary" class="text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-full border border-stone-200">共 2 页</span>
+      </div>
+      <div id="a4-viewport" class="a4-viewport">
+        <div id="pages-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      const A4_W = 794, A4_H = 1123;
+      const EXPORT_W = 2480, EXPORT_H = 3508;
+      const state = {
+        mode: 'addsub20',
+        count: 60,
+        cols: 3,
+        title: '每日口算练习卡',
+        includeAnswer: true,
+        problems: []
+      };
+
+      const modeSelect = document.getElementById('mode-select');
+      const countSelect = document.getElementById('count-select');
+      const colsSelect = document.getElementById('cols-select');
+      const titleInput = document.getElementById('title-input');
+      const toggleAnswer = document.getElementById('toggle-answer');
+      const btnGenerate = document.getElementById('btn-generate');
+      const btnExportPng = document.getElementById('btn-export-png');
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      const btnPrint = document.getElementById('btn-print');
+      const pagesContainer = document.getElementById('pages-container');
+      const pageSummary = document.getElementById('page-summary');
+      const a4Viewport = document.getElementById('a4-viewport');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+          toastEl.classList.remove('opacity-100');
+        }, 2400);
+      }
+
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function genOneProblem(mode) {
+        if (mode === 'addsub10') {
+          if (Math.random() < 0.5) {
+            const a = rand(1, 9), b = rand(1, 10 - a);
+            return { text: `${a} + ${b} = `, ans: a + b };
+          } else {
+            const a = rand(2, 10), b = rand(1, a);
+            return { text: `${a} - ${b} = `, ans: a - b };
+          }
+        }
+        if (mode === 'addsub20') {
+          if (Math.random() < 0.5) {
+            const a = rand(2, 18), b = rand(1, 20 - a);
+            return { text: `${a} + ${b} = `, ans: a + b };
+          } else {
+            const a = rand(5, 20), b = rand(1, a - 1);
+            return { text: `${a} - ${b} = `, ans: a - b };
+          }
+        }
+        if (mode === 'addsub100') {
+          if (Math.random() < 0.5) {
+            const a = rand(10, 89), b = rand(1, 99 - a);
+            return { text: `${a} + ${b} = `, ans: a + b };
+          } else {
+            const a = rand(20, 99), b = rand(1, a - 1);
+            return { text: `${a} - ${b} = `, ans: a - b };
+          }
+        }
+        if (mode === 'mul9') {
+          const a = rand(2, 9), b = rand(2, 9);
+          return { text: `${a} × ${b} = `, ans: a * b };
+        }
+        if (mode === 'div9') {
+          const b = rand(2, 9), ans = rand(2, 9);
+          return { text: `${b * ans} ÷ ${b} = `, ans };
+        }
+        if (mode === 'muldiv9') {
+          return Math.random() < 0.5 ? genOneProblem('mul9') : genOneProblem('div9');
+        }
+        // mix100
+        const r = Math.random();
+        if (r < 0.5) return genOneProblem('addsub100');
+        return genOneProblem('muldiv9');
+      }
+
+      function generateProblems() {
+        const list = [];
+        for (let i = 0; i < state.count; i++) {
+          list.push(genOneProblem(state.mode));
+        }
+        state.problems = list;
+        renderPages();
+      }
+
+      function buildPages() {
+        const rowsPerPage = 20;
+        const perPage = rowsPerPage * state.cols;
+        const pages = [];
+        for (let i = 0; i < state.problems.length; i += perPage) {
+          pages.push({ items: state.problems.slice(i, i + perPage), isAnswer: false, offset: i });
+        }
+        if (state.includeAnswer) {
+          for (let i = 0; i < state.problems.length; i += perPage) {
+            pages.push({ items: state.problems.slice(i, i + perPage), isAnswer: true, offset: i });
+          }
+        }
+        return pages;
+      }
+
+      function renderPages() {
+        const pages = buildPages();
+        pageSummary.textContent = `共 ${pages.length} 页`;
+        pagesContainer.innerHTML = '';
+
+        pages.forEach((page, pIdx) => {
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page';
+          const subtitle = page.isAnswer ? `${state.title || '每日口算练习卡'}（参考答案）` : (state.title || '每日口算练习卡');
+
+          pageEl.innerHTML = `
+            <div class="mb-5">
+              <h2 class="text-center text-2xl font-bold text-slate-800">${escapeHtml(subtitle)}</h2>
+              <div class="mt-3 flex items-center justify-between text-xs text-slate-600 border-b border-stone-300 pb-2">
+                <span>姓名：____________</span>
+                <span>日期：____________</span>
+                <span>用时：______分______秒</span>
+                <span>得分：________</span>
+              </div>
+            </div>
+            <div class="grid gap-y-4 gap-x-6 flex-1 content-start" style="grid-template-columns: repeat(${state.cols}, minmax(0, 1fr));">
+              ${page.items.map((p) => `
+                <div class="text-[17px] font-medium text-slate-800 tracking-wide py-1 border-b border-dashed border-stone-200 flex items-center justify-between">
+                  <span>${escapeHtml(p.text)}<span class="${page.isAnswer ? 'text-blue-600 font-bold' : 'text-transparent'}">${p.ans}</span></span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="mt-auto pt-4 flex items-center justify-between text-[11px] text-slate-400">
+              <span>共 ${state.problems.length} 题 · ${page.isAnswer ? '答案页' : '练习页'}</span>
+              <span>第 ${pIdx + 1} / ${pages.length} 页</span>
+            </div>
+          `;
+          pagesContainer.appendChild(pageEl);
+        });
+        scalePreview();
+      }
+
+      function scalePreview() {
+        const vw = a4Viewport.clientWidth;
+        const wrappers = pagesContainer.querySelectorAll('.a4-page');
+        if (vw < A4_W + 16) {
+          const s = Math.max(0.35, (vw - 8) / A4_W);
+          wrappers.forEach((el) => {
+            el.style.transform = `scale(${s})`;
+            el.style.marginBottom = `${24 - A4_H * (1 - s)}px`;
+          });
+        } else {
+          wrappers.forEach((el) => {
+            el.style.transform = '';
+            el.style.marginBottom = '24px';
+          });
+        }
+      }
+
+      function renderPageToCanvas(page, pIdx, totalPages) {
+        const canvas = document.createElement('canvas');
+        canvas.width = EXPORT_W;
+        canvas.height = EXPORT_H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+        ctx.scale(EXPORT_W / A4_W, EXPORT_H / A4_H);
+
+        const padX = 48, padTop = 40;
+        const contentW = A4_W - padX * 2;
+        let y = padTop;
+
+        const subtitle = page.isAnswer ? `${state.title || '每日口算练习卡'}（参考答案）` : (state.title || '每日口算练习卡');
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(subtitle, A4_W / 2, y);
+        y += 38;
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        const metas = ['姓名：____________', '日期：____________', '用时：______分______秒', '得分：________'];
+        metas.forEach((m, i) => ctx.fillText(m, padX + i * (contentW / 4), y));
+        y += 20;
+
+        ctx.strokeStyle = '#D6D3D1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(A4_W - padX, y);
+        ctx.stroke();
+        y += 22;
+
+        const colW = contentW / state.cols;
+        const rowH = 44;
+        ctx.font = '500 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+        page.items.forEach((p, idx) => {
+          const r = Math.floor(idx / state.cols);
+          const c = idx % state.cols;
+          const x = padX + c * colW;
+          const cy = y + r * rowH;
+
+          ctx.fillStyle = '#1E293B';
+          ctx.fillText(p.text, x, cy);
+          if (page.isAnswer) {
+            const w = ctx.measureText(p.text).width;
+            ctx.fillStyle = '#2563EB';
+            ctx.fillText(String(p.ans), x + w, cy);
+          }
+
+          ctx.save();
+          ctx.strokeStyle = '#E7E5E4';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x, cy + 28);
+          ctx.lineTo(x + colW - 22, cy + 28);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`共 ${state.problems.length} 题 · ${page.isAnswer ? '答案页' : '练习页'}`, padX, A4_H - 42);
+        ctx.textAlign = 'right';
+        ctx.fillText(`第 ${pIdx + 1} / ${totalPages} 页`, A4_W - padX, A4_H - 42);
+        return canvas;
+      }
+
+      function exportImages() {
+        const pages = buildPages();
+        pages.forEach((p, idx) => {
+          const canvas = renderPageToCanvas(p, idx, pages.length);
+          const url = canvas.toDataURL('image/png');
+          setTimeout(() => {
+            const a = document.createElement('a');
+            a.download = `${state.title || '口算题卡'}_第${idx + 1}页_A4.png`;
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }, idx * 250);
+        });
+        showToast(`已导出 ${pages.length} 张 A4 高清图片`);
+      }
+
+      function exportPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF 组件未就绪，已调用系统打印');
+          window.print();
+          return;
+        }
+        const pages = buildPages();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        pages.forEach((p, idx) => {
+          if (idx > 0) pdf.addPage('a4', 'portrait');
+          const canvas = renderPageToCanvas(p, idx, pages.length);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+        });
+        pdf.save(`${state.title || '口算题卡'}.pdf`);
+        showToast(`已导出 PDF（共 ${pages.length} 页）`);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      modeSelect.addEventListener('change', (e) => { state.mode = e.target.value; generateProblems(); });
+      countSelect.addEventListener('change', (e) => { state.count = parseInt(e.target.value, 10); generateProblems(); });
+      colsSelect.addEventListener('change', (e) => { state.cols = parseInt(e.target.value, 10); renderPages(); });
+      titleInput.addEventListener('input', (e) => { state.title = e.target.value; renderPages(); });
+      toggleAnswer.addEventListener('change', (e) => { state.includeAnswer = e.target.checked; renderPages(); });
+      btnGenerate.addEventListener('click', () => { generateProblems(); showToast('已生成新一轮口算题'); });
+      btnExportPng.addEventListener('click', exportImages);
+      btnExportPdf.addEventListener('click', exportPdf);
+      btnPrint.addEventListener('click', () => window.print());
+      window.addEventListener('resize', scalePreview);
+
+      window.addEventListener('load', generateProblems);
+    })();
+  </script>
+</body>
+</html>

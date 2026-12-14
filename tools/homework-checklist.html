@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小学生每日作业打卡与专注钟</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #F6F4EF;
+      color: #1E293B;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="no-print bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1">← 合集</a>
+        <div class="w-9 h-9 rounded-lg bg-violet-600 text-white flex items-center justify-center text-lg font-bold shadow-sm">✓</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">小学生每日作业打卡与专注钟</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">养成独立写作业好习惯，完成一项点亮一颗星星，支持直接打印</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-reset-day" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50">重置勾选</button>
+        <button id="btn-print" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-900">打印打卡表</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left: Focus Timer -->
+    <section class="no-print lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4 text-center">
+      <h2 class="text-sm font-bold text-slate-800">作业专注小闹钟</h2>
+      <div id="timer-display" class="text-5xl font-bold text-violet-600 tabular-nums py-3">20:00</div>
+      <div class="flex justify-center gap-2">
+        <button type="button" class="preset-time px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700" data-min="15">15分钟</button>
+        <button type="button" class="preset-time px-3 py-1 rounded-lg text-xs font-medium bg-violet-100 text-violet-700 font-semibold" data-min="20">20分钟</button>
+        <button type="button" class="preset-time px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700" data-min="25">25分钟</button>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-timer-toggle" type="button" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition">开始专注</button>
+        <button id="btn-timer-reset" type="button" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">复位</button>
+      </div>
+      <p id="timer-status" class="text-xs text-slate-400">专心写作业时，试着一次完成一个小任务吧</p>
+    </section>
+
+    <!-- Right: Checklist -->
+    <section class="lg:col-span-8 bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">今日学习与作业打卡表</h2>
+          <p id="today-date" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">已点亮星星</div>
+          <div id="star-count" class="text-lg font-bold text-amber-500">0 / 0 ⭐</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Add Task Form -->
+      <form id="add-form" class="no-print flex flex-wrap sm:flex-nowrap gap-2">
+        <select id="subject-select" class="rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white text-slate-700">
+          <option value="语文">语文</option>
+          <option value="数学">数学</option>
+          <option value="英语">英语</option>
+          <option value="阅读">阅读</option>
+          <option value="运动">运动</option>
+          <option value="其他">其他</option>
+        </select>
+        <input id="task-input" type="text" placeholder="输入作业或打卡任务，例如：完成口算20题..." class="flex-1 min-w-[180px] rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:border-violet-600" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition shrink-0">添加任务</button>
+      </form>
+
+      <!-- Task List -->
+      <ul id="task-list" class="space-y-2.5"></ul>
+
+      <!-- Print Footer -->
+      <div class="hidden print:flex items-center justify-between pt-8 border-t border-stone-200 text-xs text-slate-600">
+        <span>学生自评：☆☆☆☆☆</span>
+        <span>家长签字：______________</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'web_tools_homework_v1';
+      const DEFAULT_TASKS = [
+        { id: 1, subject: '语文', text: '生字词听写 / 默写 1 遍', done: false },
+        { id: 2, subject: '数学', text: '每日口算练习 30 题', done: false },
+        { id: 3, subject: '英语', text: '朗读并默写本单元单词', done: false },
+        { id: 4, subject: '阅读', text: '课外阅读 20 分钟', done: false },
+        { id: 5, subject: '运动', text: '跳绳或户外运动 15 分钟', done: false }
+      ];
+
+      let tasks = [];
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        tasks = saved ? JSON.parse(saved) : DEFAULT_TASKS.slice();
+      } catch (e) {
+        tasks = DEFAULT_TASKS.slice();
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch (e) {}
+      }
+
+      const todayEl = document.getElementById('today-date');
+      const starCount = document.getElementById('star-count');
+      const progressBar = document.getElementById('progress-bar');
+      const taskList = document.getElementById('task-list');
+      const addForm = document.getElementById('add-form');
+      const subjectSelect = document.getElementById('subject-select');
+      const taskInput = document.getElementById('task-input');
+      const btnResetDay = document.getElementById('btn-reset-day');
+      const btnPrint = document.getElementById('btn-print');
+
+      const now = new Date();
+      todayEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+      const BADGE_COLORS = {
+        '语文': 'bg-rose-50 text-rose-700 border-rose-200',
+        '数学': 'bg-blue-50 text-blue-700 border-blue-200',
+        '英语': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        '阅读': 'bg-amber-50 text-amber-700 border-amber-200',
+        '运动': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        '其他': 'bg-stone-100 text-stone-700 border-stone-200'
+      };
+
+      function renderTasks() {
+        const doneCount = tasks.filter(t => t.done).length;
+        starCount.textContent = `${doneCount} / ${tasks.length} ⭐`;
+        const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+
+        taskList.innerHTML = '';
+        tasks.forEach((t) => {
+          const li = document.createElement('li');
+          li.className = `flex items-center justify-between gap-3 p-3 rounded-xl border transition ${t.done ? 'bg-violet-50/50 border-violet-200' : 'bg-white border-stone-200'}`;
+
+          const left = document.createElement('label');
+          left.className = 'flex items-center gap-3 flex-1 cursor-pointer min-w-0';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = t.done;
+          cb.className = 'w-5 h-5 accent-violet-600 rounded cursor-pointer shrink-0';
+          cb.addEventListener('change', () => {
+            t.done = cb.checked;
+            saveTasks();
+            renderTasks();
+          });
+
+          const badge = document.createElement('span');
+          badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${BADGE_COLORS[t.subject] || BADGE_COLORS['其他']}`;
+          badge.textContent = t.subject;
+
+          const txt = document.createElement('span');
+          txt.className = `text-sm font-medium truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}`;
+          txt.textContent = t.text;
+
+          left.appendChild(cb);
+          left.appendChild(badge);
+          left.appendChild(txt);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0';
+          const star = document.createElement('span');
+          star.className = 'text-base';
+          star.textContent = t.done ? '⭐' : '☆';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'no-print text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1 rounded';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', () => {
+            tasks = tasks.filter(x => x.id !== t.id);
+            saveTasks();
+            renderTasks();
+          });
+
+          right.appendChild(star);
+          right.appendChild(delBtn);
+
+          li.appendChild(left);
+          li.appendChild(right);
+          taskList.appendChild(li);
+        });
+      }
+
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = taskInput.value.trim();
+        if (!val) return;
+        tasks.push({ id: Date.now(), subject: subjectSelect.value, text: val, done: false });
+        taskInput.value = '';
+        saveTasks();
+        renderTasks();
+      });
+
+      btnResetDay.addEventListener('click', () => {
+        tasks.forEach(t => { t.done = false; });
+        saveTasks();
+        renderTasks();
+      });
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      // Timer logic
+      const timerDisplay = document.getElementById('timer-display');
+      const btnTimerToggle = document.getElementById('btn-timer-toggle');
+      const btnTimerReset = document.getElementById('btn-timer-reset');
+      const timerStatus = document.getElementById('timer-status');
+      let totalSeconds = 20 * 60;
+      let leftSeconds = totalSeconds;
+      let timerId = null;
+
+      function updateTimerDisplay() {
+        const m = String(Math.floor(leftSeconds / 60)).padStart(2, '0');
+        const s = String(leftSeconds % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s}`;
+      }
+
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        btnTimerToggle.textContent = '开始专注';
+      }
+
+      btnTimerToggle.addEventListener('click', () => {
+        if (timerId) {
+          stopTimer();
+          timerStatus.textContent = '已暂停专注';
+          return;
+        }
+        timerStatus.textContent = '专注进行中，加油！';
+        btnTimerToggle.textContent = '暂停';
+        timerId = setInterval(() => {
+          if (leftSeconds > 0) {
+            leftSeconds--;
+            updateTimerDisplay();
+          } else {
+            stopTimer();
+            timerStatus.textContent = '太棒了！本轮专注时间完成，休息一下吧 🎉';
+          }
+        }, 1000);
+      });
+
+      btnTimerReset.addEventListener('click', () => {
+        stopTimer();
+        leftSeconds = totalSeconds;
+        updateTimerDisplay();
+        timerStatus.textContent = '专心写作业时，试着一次完成一个小任务吧';
+      });
+
+      document.querySelectorAll('.preset-time').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          totalSeconds = parseInt(btn.getAttribute('data-min'), 10) * 60;
+          leftSeconds = totalSeconds;
+          updateTimerDisplay();
+          document.querySelectorAll('.preset-time').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'preset-time px-3 py-1 rounded-lg text-xs font-semibold bg-violet-100 text-violet-700'
+              : 'preset-time px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700';
+          });
+        });
+      });
+
+      window.addEventListener('load', () => {
+        renderTasks();
+        updateTimerDisplay();
+      });
+    })();
+  </script>
+</body>
+</html>

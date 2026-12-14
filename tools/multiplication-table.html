@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九九乘法口诀互动练习</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #F6F4EF;
+      color: #1E293B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1">← 合集</a>
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center text-lg font-bold shadow-sm">×</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">九九乘法口诀互动练习</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">点读背诵口诀表 + 遮罩抽查 + 趣味闯关测验</p>
+        </div>
+      </div>
+
+      <div class="flex rounded-xl bg-stone-100 p-1 text-xs font-semibold">
+        <button id="tab-table" type="button" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-800 shadow-sm transition">口诀表背诵</button>
+        <button id="tab-quiz" type="button" class="px-3.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-700 transition">闯关测验</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Mode 1: Interactive Table -->
+    <section id="view-table" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="text-sm text-slate-700">
+          当前口诀：<span id="spoken-banner" class="font-bold text-amber-600 text-base ml-1">点击下方任意算式听读音</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="toggle-hide" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+            遮罩得数（背诵自测，点击显示）
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="toggle-voice" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+            语音朗读
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <div id="table-grid" class="min-w-[680px] space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Mode 2: Quiz -->
+    <section id="view-quiz" class="hidden max-w-lg mx-auto">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-6 text-center">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>进度：<strong id="quiz-progress" class="text-slate-800">1 / 10</strong></span>
+          <span>答对：<strong id="quiz-score" class="text-emerald-600">0</strong></span>
+          <span>连胜：<strong id="quiz-streak" class="text-amber-600">0</strong></span>
+        </div>
+
+        <div id="quiz-card" class="py-6 space-y-4">
+          <div id="quiz-question" class="text-4xl sm:text-5xl font-bold text-slate-800 tracking-wide">3 × 7 = ?</div>
+          <div id="quiz-options" class="grid grid-cols-2 gap-3 pt-2"></div>
+          <p id="quiz-feedback" class="h-5 text-sm font-semibold"></p>
+        </div>
+
+        <div id="quiz-result" class="hidden py-6 space-y-4">
+          <div class="text-5xl">🎉</div>
+          <h2 class="text-xl font-bold text-slate-800">本轮闯关完成！</h2>
+          <p id="quiz-summary" class="text-sm text-slate-600"></p>
+          <button id="btn-restart" type="button" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition">
+            再来一轮
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      const CN_DIGIT = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+      function numToCn(n) {
+        if (n < 10) return '得' + CN_DIGIT[n];
+        const t = Math.floor(n / 10);
+        const u = n % 10;
+        const tenStr = t === 1 ? '十' : CN_DIGIT[t] + '十';
+        return tenStr + (u === 0 ? '' : CN_DIGIT[u]);
+      }
+
+      function formulaText(a, b) {
+        return `${CN_NUM[a]}${CN_NUM[b]}${numToCn(a * b)}`;
+      }
+
+      const tableGrid = document.getElementById('table-grid');
+      const spokenBanner = document.getElementById('spoken-banner');
+      const toggleHide = document.getElementById('toggle-hide');
+      const toggleVoice = document.getElementById('toggle-voice');
+
+      const tabTable = document.getElementById('tab-table');
+      const tabQuiz = document.getElementById('tab-quiz');
+      const viewTable = document.getElementById('view-table');
+      const viewQuiz = document.getElementById('view-quiz');
+
+      const quizProgress = document.getElementById('quiz-progress');
+      const quizScore = document.getElementById('quiz-score');
+      const quizStreak = document.getElementById('quiz-streak');
+      const quizCard = document.getElementById('quiz-card');
+      const quizQuestion = document.getElementById('quiz-question');
+      const quizOptions = document.getElementById('quiz-options');
+      const quizFeedback = document.getElementById('quiz-feedback');
+      const quizResult = document.getElementById('quiz-result');
+      const quizSummary = document.getElementById('quiz-summary');
+      const btnRestart = document.getElementById('btn-restart');
+
+      let hideAnswers = false;
+      const revealedSet = new Set();
+
+      function speak(text) {
+        if (!toggleVoice.checked || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-CN';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function renderTable() {
+        tableGrid.innerHTML = '';
+        for (let row = 1; row <= 9; row++) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'grid grid-cols-9 gap-1.5';
+          for (let col = 1; col <= row; col++) {
+            const key = `${col}x${row}`;
+            const prod = col * row;
+            const text = formulaText(col, row);
+            const isHidden = hideAnswers && !revealedSet.has(key);
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'bg-white hover:bg-amber-50 border border-stone-200 hover:border-amber-400 rounded-xl p-2 text-center transition shadow-sm flex flex-col items-center justify-center';
+            cell.innerHTML = `
+              <span class="text-xs font-bold text-slate-800">${col} × ${row} = <span class="${isHidden ? 'bg-stone-200 text-transparent rounded px-1' : 'text-amber-600'}">${prod}</span></span>
+              <span class="text-[11px] text-slate-500 mt-0.5">${isHidden ? '点击揭晓' : text}</span>
+            `;
+            cell.addEventListener('click', () => {
+              if (hideAnswers) revealedSet.add(key);
+              spokenBanner.textContent = `${col} × ${row} = ${prod}（${text}）`;
+              speak(text);
+              renderTable();
+            });
+            rowEl.appendChild(cell);
+          }
+          tableGrid.appendChild(rowEl);
+        }
+      }
+
+      toggleHide.addEventListener('change', (e) => {
+        hideAnswers = e.target.checked;
+        revealedSet.clear();
+        renderTable();
+      });
+
+      // Quiz Logic
+      let quizList = [];
+      let qIndex = 0, score = 0, streak = 0, locked = false;
+
+      function startQuiz() {
+        quizList = [];
+        for (let i = 0; i < 10; i++) {
+          const a = Math.floor(Math.random() * 8) + 2;
+          const b = Math.floor(Math.random() * 8) + 2;
+          quizList.push({ a, b, ans: a * b });
+        }
+        qIndex = 0; score = 0; streak = 0; locked = false;
+        quizCard.classList.remove('hidden');
+        quizResult.classList.add('hidden');
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = quizList[qIndex];
+        locked = false;
+        quizProgress.textContent = `${qIndex + 1} / ${quizList.length}`;
+        quizScore.textContent = score;
+        quizStreak.textContent = streak;
+        quizQuestion.textContent = `${q.a} × ${q.b} = ?`;
+        quizFeedback.textContent = '';
+
+        const opts = new Set([q.ans]);
+        while (opts.size < 4) {
+          const offset = (Math.floor(Math.random() * 9) - 4) || 2;
+          const cand = Math.max(4, Math.min(81, q.ans + offset));
+          opts.add(cand);
+        }
+        const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+        quizOptions.innerHTML = '';
+        shuffled.forEach((val) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'py-3.5 rounded-xl border border-stone-300 bg-stone-50 hover:bg-amber-50 hover:border-amber-400 text-lg font-bold text-slate-800 transition';
+          btn.textContent = val;
+          btn.addEventListener('click', () => handleAnswer(val, btn, q));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(val, btn, q) {
+        if (locked) return;
+        locked = true;
+        if (val === q.ans) {
+          score++; streak++;
+          btn.className = 'py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-lg font-bold text-emerald-700';
+          quizFeedback.textContent = `太棒了！${formulaText(q.a, q.b)}`;
+          quizFeedback.className = 'h-5 text-sm font-semibold text-emerald-600';
+        } else {
+          streak = 0;
+          btn.className = 'py-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-lg font-bold text-rose-700';
+          quizFeedback.textContent = `再想想哦，正确答案是 ${q.ans}（${formulaText(q.a, q.b)}）`;
+          quizFeedback.className = 'h-5 text-sm font-semibold text-rose-600';
+        }
+        quizScore.textContent = score;
+        quizStreak.textContent = streak;
+        setTimeout(() => {
+          qIndex++;
+          if (qIndex < quizList.length) {
+            renderQuestion();
+          } else {
+            quizCard.classList.add('hidden');
+            quizResult.classList.remove('hidden');
+            quizSummary.textContent = `共 10 题，答对了 ${score} 题（正确率 ${score * 10}%）！`;
+          }
+        }, 900);
+      }
+
+      tabTable.addEventListener('click', () => {
+        viewTable.classList.remove('hidden');
+        viewQuiz.classList.add('hidden');
+        tabTable.className = 'px-3.5 py-1.5 rounded-lg bg-white text-slate-800 shadow-sm transition';
+        tabQuiz.className = 'px-3.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-700 transition';
+      });
+
+      tabQuiz.addEventListener('click', () => {
+        viewTable.classList.add('hidden');
+        viewQuiz.classList.remove('hidden');
+        tabQuiz.className = 'px-3.5 py-1.5 rounded-lg bg-white text-slate-800 shadow-sm transition';
+        tabTable.className = 'px-3.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-700 transition';
+        startQuiz();
+      });
+
+      btnRestart.addEventListener('click', startQuiz);
+      window.addEventListener('load', renderTable);
+    })();
+  </script>
+</body>
+</html>
