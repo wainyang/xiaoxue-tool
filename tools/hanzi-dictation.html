@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汉字拼音田字格默写生成器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@free-fonts/kaiyuan-kai-sc@0.0.3/kaiyuan-kai-sc.css" />
+  <style>
+
+    :root {
+      --paper-bg: #F6F4EF;
+      --ink: #1E293B;
+      --cinnabar: #D93829;
+      --cinnabar-hover: #B92B1E;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--paper-bg);
+      color: var(--ink);
+    }
+
+    .font-kaiti {
+      font-family: "KaiTi", "STKaiti", "BiauKai", "DFKai-SB", "Noto Serif SC", "Songti SC", "SimSun", serif;
+    }
+
+    /* A4 Sheet Preview Scaling */
+    .a4-viewport {
+      width: 100%;
+      overflow-x: auto;
+      padding: 12px 0 32px;
+    }
+
+    .a4-page-wrapper {
+      width: 794px;
+      min-height: 1123px;
+      margin: 0 auto 24px auto;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+      border-radius: 4px;
+      position: relative;
+      box-sizing: border-box;
+      padding: 36px 40px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 860px) {
+      .a4-page-wrapper {
+        transform-origin: top left;
+      }
+    }
+
+    /* Tianzige Box */
+    .tianzige {
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      background: #FFFFFF;
+    }
+
+    .tianzige svg.grid-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tianzige .char-glyph {
+      position: relative;
+      z-index: 1;
+      line-height: 1;
+      font-weight: 500;
+    }
+
+    /* Pinyin 四线三格 */
+    .pinyin-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .pinyin-box:hover {
+      background-color: rgba(217, 56, 41, 0.06);
+      border-radius: 3px;
+    }
+
+    .pinyin-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .pinyin-text {
+      position: relative;
+      z-index: 1;
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      color: #334155;
+      letter-spacing: 0.02em;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #FFFFFF !important;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-viewport {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .a4-page-wrapper {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        page-break-after: always;
+        break-after: page;
+        transform: none !important;
+      }
+      .a4-page-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="no-print bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1" title="返回工具合集首页">
+          ← 合集
+        </a>
+        <div class="w-9 h-9 rounded-lg bg-[#D93829] text-white flex items-center justify-center font-kaiti text-xl font-bold shadow-sm">
+          默
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">汉字拼音田字格默写生成器</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">输入汉字自动标注拼音，生成红色示例与自定义空白田字格，支持 A4 图片与 PDF 导出</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-export-png" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 active:scale-[0.99] transition shadow-sm">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          导出 A4 图片
+        </button>
+
+        <button id="btn-export-pdf" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.99] transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 18 15 15"></polyline>
+          </svg>
+          导出 PDF
+        </button>
+
+        <button id="btn-print" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm"
+          title="调用系统打印">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span class="hidden sm:inline">打印</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Control Panel -->
+    <section class="no-print lg:col-span-4 bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-5 lg:sticky lg:top-20">
+      <!-- Input Area -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label for="hanzi-input" class="text-sm font-semibold text-slate-800">输入汉字</label>
+          <span id="char-count" class="text-xs text-slate-500">共 10 个汉字</span>
+        </div>
+        <textarea id="hanzi-input" rows="4"
+          class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D93829]/25 focus:border-[#D93829] transition resize-y"
+          placeholder="请输入需要默写的汉字、词语或古诗，例如：春眠不觉晓，处处闻啼鸟。">春眠不觉晓处处闻啼鸟</textarea>
+
+        <!-- Quick Samples -->
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-400 mr-0.5">示例：</span>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="春眠不觉晓处处闻啼鸟">春晓</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="天地玄黄宇宙洪荒">千字文</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="大小多少牛羊马鸟">识字词</button>
+          <button type="button" id="btn-clear" class="text-xs px-2 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition ml-auto">清空</button>
+        </div>
+      </div>
+
+      <!-- Primary Generate Button -->
+      <button id="btn-generate" type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-[#D93829] hover:bg-[#B92B1E] text-white font-semibold text-sm shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        生成默写
+      </button>
+
+      <div class="border-t border-stone-100 pt-4 space-y-4">
+        <!-- Blank Boxes Count -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="blank-count-range" class="text-sm font-medium text-slate-700">后面空白田字格数量</label>
+            <span class="text-sm font-bold text-[#D93829]"><span id="blank-count-val">6</span> 个</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btn-blank-dec" type="button" class="w-8 h-8 rounded-lg border border-stone-300 flex items-center justify-center text-slate-600 hover:bg-stone-50 font-bold">-</button>
+            <input id="blank-count-range" type="range" min="1" max="11" value="6" class="flex-1 accent-[#D93829] cursor-pointer" />
+            <button id="btn-blank-inc" type="button" class="w-8 h-8 rounded-lg border border-stone-300 flex items-center justify-center text-slate-600 hover:bg-stone-50 font-bold">+</button>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">每组包含 1 个红色示例格 + <span id="blank-count-hint">6</span> 个空白练习格</p>
+        </div>
+
+        <!-- Layout Mode & Grid Size -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1.5">排版方式</label>
+            <div class="grid grid-cols-2 rounded-lg bg-stone-100 p-0.5 text-xs">
+              <button type="button" class="layout-btn py-1.5 rounded-md font-medium transition bg-white text-slate-800 shadow-sm" data-layout="flow">紧凑排列</button>
+              <button type="button" class="layout-btn py-1.5 rounded-md font-medium transition text-slate-500 hover:text-slate-700" data-layout="row">每字一行</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1.5">田字格颜色</label>
+            <div class="grid grid-cols-2 rounded-lg bg-stone-100 p-0.5 text-xs">
+              <button type="button" class="color-btn py-1.5 rounded-md font-medium transition bg-white text-slate-800 shadow-sm" data-color="red">朱砂红</button>
+              <button type="button" class="color-btn py-1.5 rounded-md font-medium transition text-slate-500 hover:text-slate-700" data-color="gray">经典灰</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Box Size, Font & Title -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="box-size-select" class="block text-xs font-medium text-slate-600 mb-1.5">方格大小</label>
+            <select id="box-size-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
+              <option value="auto" selected>自动省纸适配</option>
+              <option value="36">极小 (9.5mm)</option>
+              <option value="42">小号 (11mm)</option>
+              <option value="48">适中 (12.7mm)</option>
+              <option value="54">标准 (14.3mm)</option>
+              <option value="62">偏大 (16.4mm)</option>
+              <option value="70">大号 (18.5mm)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="font-select" class="block text-xs font-medium text-slate-600 mb-1.5">汉字字体</label>
+            <select id="font-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
+              <optgroup label="手写 / 练字推荐">
+                <option value="std-kaiti" selected>标准楷体（开元楷体）</option>
+                <option value="kaiti">硬笔楷书（霞鹜文楷）</option>
+                <option value="longcang">钢笔手写（龙藏体）</option>
+                <option value="shufa">毛笔楷书（马善政）</option>
+                <option value="zhimang">行楷手写（志莽行书）</option>
+                <option value="maocao">毛笔行草（流江毛草）</option>
+              </optgroup>
+              <optgroup label="印刷体">
+                <option value="fangsong">清秀仿宋（小薇体）</option>
+                <option value="songti">标准宋体（思源宋体）</option>
+                <option value="heiti">现代黑体（思源黑体）</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="sheet-title-input" class="block text-xs font-medium text-slate-600 mb-1.5">默写单标题</label>
+          <input id="sheet-title-input" type="text" value="汉字拼音默写练习"
+            class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-[#D93829]" />
+        </div>
+
+        <!-- Toggles -->
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-medium text-slate-700">显示拼音</span>
+            <input id="toggle-pinyin" type="checkbox" checked class="w-4 h-4 accent-[#D93829] rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-medium text-slate-700">显示拼音四线三格</span>
+            <input id="toggle-pinyin-lines" type="checkbox" checked class="w-4 h-4 accent-[#D93829] rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-medium text-slate-700">显示姓名/日期栏</span>
+            <input id="toggle-meta" type="checkbox" checked class="w-4 h-4 accent-[#D93829] rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 px-3 py-2.5 text-xs text-amber-800 leading-relaxed">
+        小贴士：点击预览区任意拼音可手动修改多音字读音；导出 A4 图片为 <strong>2480×3508</strong> 高清像素，适合直接打印。
+      </div>
+    </section>
+
+    <!-- Right A4 Preview Area -->
+    <section class="lg:col-span-8 flex flex-col items-center w-full overflow-hidden">
+      <div class="no-print w-full flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-medium text-slate-500">A4 实时预览（210mm × 297mm）</span>
+        <span id="page-summary" class="text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-full border border-stone-200">共 1 页</span>
+      </div>
+
+      <div id="a4-viewport" class="a4-viewport">
+        <div id="pages-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Inline Pinyin Edit Modal -->
+  <div id="pinyin-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-800">修改「<span id="modal-char" class="text-[#D93829] font-kaiti text-lg"></span>」的拼音</h3>
+        <button id="modal-close" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <input id="modal-pinyin-input" type="text"
+        class="w-full rounded-xl border border-stone-300 px-3 py-2 text-base text-center font-medium focus:outline-none focus:ring-2 focus:ring-[#D93829]/25 focus:border-[#D93829]" />
+      <div class="flex gap-2 justify-end">
+        <button id="modal-cancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-slate-700 hover:bg-stone-200">取消</button>
+        <button id="modal-save" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#D93829] text-white hover:bg-[#B92B1E]">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      // Logical A4 dimensions at 96 DPI: 794 x 1123
+      const A4_W = 794;
+      const A4_H = 1123;
+      const PAD_X = 40;
+      const PAD_TOP = 36;
+      const PAD_BOTTOM = 36;
+      const CONTENT_W = A4_W - PAD_X * 2; // 714
+
+      // Export high-res A4 (300 DPI: 2480 x 3508)
+      const EXPORT_W = 2480;
+      const EXPORT_H = 3508;
+
+      const state = {
+        rawText: '春眠不觉晓处处闻啼鸟',
+        items: [], // { char, pinyin }
+        blankCount: 6,
+        layoutMode: 'flow', // 'row' | 'flow'
+        gridColor: 'red', // 'red' | 'gray'
+        boxSizeMode: 'auto', // 'auto' | '36' | '42' | '48' | '54' | '62' | '70'
+        fontKey: 'std-kaiti', // 'std-kaiti' | 'kaiti' | 'longcang' | 'shufa' | 'zhimang' | 'maocao' | 'fangsong' | 'songti' | 'heiti'
+        title: '汉字拼音默写练习',
+        showPinyin: true,
+        showPinyinLines: true,
+        showMeta: true,
+        editingIndex: -1
+      };
+
+      // DOM refs
+      const hanziInput = document.getElementById('hanzi-input');
+      const charCountEl = document.getElementById('char-count');
+      const btnGenerate = document.getElementById('btn-generate');
+      const btnClear = document.getElementById('btn-clear');
+      const blankRange = document.getElementById('blank-count-range');
+      const blankValEl = document.getElementById('blank-count-val');
+      const blankHintEl = document.getElementById('blank-count-hint');
+      const btnBlankDec = document.getElementById('btn-blank-dec');
+      const btnBlankInc = document.getElementById('btn-blank-inc');
+      const boxSizeSelect = document.getElementById('box-size-select');
+      const fontSelect = document.getElementById('font-select');
+      const titleInput = document.getElementById('sheet-title-input');
+      const togglePinyin = document.getElementById('toggle-pinyin');
+      const togglePinyinLines = document.getElementById('toggle-pinyin-lines');
+      const toggleMeta = document.getElementById('toggle-meta');
+      const pagesContainer = document.getElementById('pages-container');
+      const pageSummaryEl = document.getElementById('page-summary');
+      const a4Viewport = document.getElementById('a4-viewport');
+
+      const btnExportPng = document.getElementById('btn-export-png');
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      const btnPrint = document.getElementById('btn-print');
+
+      const modal = document.getElementById('pinyin-modal');
+      const modalChar = document.getElementById('modal-char');
+      const modalInput = document.getElementById('modal-pinyin-input');
+      const modalClose = document.getElementById('modal-close');
+      const modalCancel = document.getElementById('modal-cancel');
+      const modalSave = document.getElementById('modal-save');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+          toastEl.classList.remove('opacity-100');
+        }, 2600);
+      }
+
+      function extractChineseChars(text) {
+        const matches = text.match(/[\u4e00-\u9fa5]/g);
+        return matches ? matches : [];
+      }
+
+      const FALLBACK_PINYIN = {
+        '春':'chūn','眠':'mián','不':'bù','觉':'jué','晓':'xiǎo','处':'chù','闻':'wén','啼':'tí','鸟':'niǎo',
+        '天':'tiān','地':'dì','玄':'xuán','黄':'huáng','宇':'yǔ','宙':'zhòu','洪':'hóng','荒':'huāng',
+        '大':'dà','小':'xiǎo','多':'duō','少':'shǎo','牛':'niú','羊':'yáng','马':'mǎ'
+      };
+
+      function computeItems(text) {
+        const chars = extractChineseChars(text);
+        if (chars.length === 0) {
+          state.items = [];
+          return;
+        }
+        const joined = chars.join('');
+        let pyArr = [];
+        try {
+          const lib = window.pinyinPro || (typeof pinyinPro !== 'undefined' ? pinyinPro : null);
+          if (lib && typeof lib.pinyin === 'function') {
+            pyArr = lib.pinyin(joined, { type: 'array' });
+          }
+        } catch (e) {
+          pyArr = [];
+        }
+        state.items = chars.map((ch, i) => ({
+          char: ch,
+          pinyin: pyArr[i] || FALLBACK_PINYIN[ch] || ''
+        }));
+      }
+
+      function getBoxSize() {
+        const totalBoxes = 1 + state.blankCount;
+        const gap = 3;
+        const groupGapX = 18;
+        if (state.boxSizeMode !== 'auto') {
+          const fixed = parseInt(state.boxSizeMode, 10);
+          const maxAllowed = Math.floor((CONTENT_W - (totalBoxes - 1) * gap) / totalBoxes);
+          return Math.min(fixed, maxAllowed);
+        }
+        if (state.layoutMode === 'row') {
+          const fitted = Math.floor((CONTENT_W - (totalBoxes - 1) * gap) / totalBoxes);
+          return Math.max(36, Math.min(68, fitted));
+        } else {
+          // 紧凑省纸模式：当空白格 <= 6（总格数 <= 7）时，自动适配每行排 2 字（<= 3 格时每行 3 字）
+          const targetPerRow = totalBoxes <= 3 ? 3 : (totalBoxes <= 7 ? 2 : 1);
+          const availForGroups = CONTENT_W - (targetPerRow - 1) * groupGapX;
+          const perGroupMaxW = Math.floor(availForGroups / targetPerRow);
+          const fitted = Math.floor((perGroupMaxW - (totalBoxes - 1) * gap) / totalBoxes);
+          return Math.max(36, Math.min(54, fitted));
+        }
+      }
+
+      function getFontStack() {
+        switch (state.fontKey) {
+          case 'longcang':
+            return '"Long Cang", "LXGW WenKai", cursive, serif';
+          case 'shufa':
+            return '"Ma Shan Zheng", "LXGW WenKai", cursive, serif';
+          case 'zhimang':
+            return '"Zhi Mang Xing", "Ma Shan Zheng", cursive, serif';
+          case 'maocao':
+            return '"Liu Jian Mao Cao", "Zhi Mang Xing", cursive, serif';
+          case 'fangsong':
+            return '"ZCOOL XiaoWei", "Noto Serif SC", serif';
+          case 'songti':
+            return '"Noto Serif SC", "Songti SC", "SimSun", serif';
+          case 'heiti':
+            return '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+          case 'kaiti':
+            return '"LXGW WenKai", "KaiTi", "STKaiti", "Noto Serif SC", serif';
+          case 'std-kaiti':
+          default:
+            return '"Kaiyuan Kai SC", "KaiTi", "STKaiti", "Noto Serif SC", serif';
+        }
+      }
+
+      function getGridPalette() {
+        if (state.gridColor === 'gray') {
+          return {
+            border: '#475569',
+            dash: '#CBD5E1',
+            exampleText: '#D93829',
+            pinyinLine: '#CBD5E1',
+            pinyinMid: '#94A3B8'
+          };
+        }
+        return {
+          border: '#E06D66',
+          dash: '#F1B8B4',
+          exampleText: '#D93829',
+          pinyinLine: '#CBD5E1',
+          pinyinMid: '#94A3B8'
+        };
+      }
+
+      // Build logical pages layout so HTML preview and Canvas export match 100%
+      function buildPagesLayout() {
+        const boxSize = getBoxSize();
+        const boxGap = 3;
+        const pinyinH = state.showPinyin ? 22 : 0;
+        const pinyinGap = state.showPinyin ? 3 : 0;
+        const rowGapY = state.layoutMode === 'flow' ? 12 : 16;
+        const groupGapX = 18;
+        const totalBoxes = 1 + state.blankCount;
+        const groupW = totalBoxes * boxSize + (totalBoxes - 1) * boxGap;
+        const rowH = pinyinH + pinyinGap + boxSize;
+
+        // Build rows of groups
+        const rows = [];
+        if (state.layoutMode === 'row') {
+          state.items.forEach((item, idx) => {
+            rows.push([{ item, index: idx }]);
+          });
+        } else {
+          let currentRow = [];
+          let currentW = 0;
+          state.items.forEach((item, idx) => {
+            const needed = currentRow.length === 0 ? groupW : groupGapX + groupW;
+            if (currentW + needed <= CONTENT_W) {
+              currentRow.push({ item, index: idx });
+              currentW += needed;
+            } else {
+              rows.push(currentRow);
+              currentRow = [{ item, index: idx }];
+              currentW = groupW;
+            }
+          });
+          if (currentRow.length > 0) rows.push(currentRow);
+        }
+
+        // Paginate rows into A4 pages
+        const headerH = 42 + (state.showMeta ? 34 : 12);
+        const footerH = 24;
+        const firstPageAvailH = A4_H - PAD_TOP - PAD_BOTTOM - headerH - footerH;
+        const nextPageAvailH = A4_H - PAD_TOP - PAD_BOTTOM - 32 - footerH;
+
+        const pages = [];
+        let curPageRows = [];
+        let curY = 0;
+        let pageIdx = 0;
+
+        rows.forEach((row) => {
+          const avail = pageIdx === 0 ? firstPageAvailH : nextPageAvailH;
+          const stepH = curPageRows.length === 0 ? rowH : rowGapY + rowH;
+          if (curY + stepH > avail && curPageRows.length > 0) {
+            pages.push({ rows: curPageRows, isFirst: pageIdx === 0 });
+            pageIdx++;
+            curPageRows = [row];
+            curY = rowH;
+          } else {
+            curPageRows.push(row);
+            curY += stepH;
+          }
+        });
+
+        if (curPageRows.length > 0 || pages.length === 0) {
+          pages.push({ rows: curPageRows, isFirst: pageIdx === 0 });
+        }
+
+        return {
+          pages,
+          metrics: { boxSize, boxGap, pinyinH, pinyinGap, rowGapY, groupGapX, groupW, rowH }
+        };
+      }
+
+      function renderPreview() {
+        const chars = extractChineseChars(hanziInput.value);
+        charCountEl.textContent = `共 ${chars.length} 个汉字`;
+
+        const { pages, metrics } = buildPagesLayout();
+        const palette = getGridPalette();
+        pageSummaryEl.textContent = `共 ${pages.length} 页`;
+
+        pagesContainer.innerHTML = '';
+
+        if (state.items.length === 0) {
+          const emptyPage = document.createElement('div');
+          emptyPage.className = 'a4-page-wrapper items-center justify-center text-slate-400';
+          emptyPage.innerHTML = '<div class="text-center space-y-2"><p class="text-lg font-medium text-slate-500">暂无汉字</p><p class="text-sm">请在左侧输入框中输入汉字，然后点击「生成默写」</p></div>';
+          pagesContainer.appendChild(emptyPage);
+          scalePreviewToFit();
+          return;
+        }
+
+        pages.forEach((page, pIdx) => {
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page-wrapper';
+
+          // Header
+          if (page.isFirst) {
+            const headerEl = document.createElement('div');
+            headerEl.className = 'mb-5';
+            headerEl.innerHTML = `
+              <h2 class="text-center text-2xl font-bold text-slate-800 tracking-wide font-kaiti">${escapeHtml(state.title || '汉字拼音默写练习')}</h2>
+              ${state.showMeta ? `
+                <div class="mt-3 flex items-center justify-between text-xs text-slate-600 border-b border-stone-300 pb-2">
+                  <span>班级：______________</span>
+                  <span>姓名：______________</span>
+                  <span>日期：______________</span>
+                  <span>得分：________</span>
+                </div>
+              ` : '<div class="mt-3 border-b border-stone-200"></div>'}
+            `;
+            pageEl.appendChild(headerEl);
+          } else {
+            const subHeader = document.createElement('div');
+            subHeader.className = 'mb-4 flex items-center justify-between text-xs text-slate-400 border-b border-stone-200 pb-1.5';
+            subHeader.innerHTML = `<span>${escapeHtml(state.title || '汉字拼音默写练习')}</span><span>第 ${pIdx + 1} 页</span>`;
+            pageEl.appendChild(subHeader);
+          }
+
+          // Rows container
+          const rowsWrap = document.createElement('div');
+          rowsWrap.className = 'flex-1 flex flex-col';
+          rowsWrap.style.gap = `${metrics.rowGapY}px`;
+
+          page.rows.forEach((row) => {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'flex items-start';
+            rowEl.style.gap = `${metrics.groupGapX}px`;
+
+            row.forEach(({ item, index }) => {
+              const groupEl = document.createElement('div');
+              groupEl.className = 'flex flex-col';
+
+              // Pinyin row above the first box
+              if (state.showPinyin) {
+                const pyWrap = document.createElement('div');
+                pyWrap.className = 'pinyin-box';
+                pyWrap.style.width = `${metrics.boxSize}px`;
+                pyWrap.style.height = `${metrics.pinyinH}px`;
+                pyWrap.style.marginBottom = `${metrics.pinyinGap}px`;
+                pyWrap.title = '点击修改拼音';
+                pyWrap.addEventListener('click', () => openPinyinModal(index));
+
+                if (state.showPinyinLines) {
+                  pyWrap.innerHTML += `
+                    <svg class="pinyin-lines" viewBox="0 0 100 26" preserveAspectRatio="none">
+                      <line x1="0" y1="2" x2="100" y2="2" stroke="${palette.pinyinLine}" stroke-width="0.8"/>
+                      <line x1="0" y1="9" x2="100" y2="9" stroke="${palette.pinyinMid}" stroke-width="0.7" stroke-dasharray="2,2"/>
+                      <line x1="0" y1="17" x2="100" y2="17" stroke="${palette.pinyinMid}" stroke-width="0.7" stroke-dasharray="2,2"/>
+                      <line x1="0" y1="24" x2="100" y2="24" stroke="${palette.pinyinLine}" stroke-width="0.8"/>
+                    </svg>
+                  `;
+                }
+
+                const pyText = document.createElement('span');
+                pyText.className = 'pinyin-text';
+                pyText.style.fontSize = `${Math.max(12, Math.round(metrics.boxSize * 0.25))}px`;
+                pyText.textContent = item.pinyin;
+                pyWrap.appendChild(pyText);
+                groupEl.appendChild(pyWrap);
+              }
+
+              // Tianzige boxes row: 1 red example + N blank
+              const boxesRow = document.createElement('div');
+              boxesRow.className = 'flex items-center';
+              boxesRow.style.gap = `${metrics.boxGap}px`;
+
+              const total = 1 + state.blankCount;
+              for (let b = 0; b < total; b++) {
+                const box = document.createElement('div');
+                box.className = 'tianzige';
+                box.style.width = `${metrics.boxSize}px`;
+                box.style.height = `${metrics.boxSize}px`;
+
+                box.innerHTML = `
+                  <svg class="grid-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <rect x="0.75" y="0.75" width="98.5" height="98.5" fill="none" stroke="${palette.border}" stroke-width="1.5"/>
+                    <line x1="50" y1="1" x2="50" y2="99" stroke="${palette.dash}" stroke-width="1" stroke-dasharray="3,3"/>
+                    <line x1="1" y1="50" x2="99" y2="50" stroke="${palette.dash}" stroke-width="1" stroke-dasharray="3,3"/>
+                  </svg>
+                `;
+
+                if (b === 0) {
+                  const glyph = document.createElement('span');
+                  glyph.className = 'char-glyph';
+                  glyph.style.fontFamily = getFontStack();
+                  glyph.style.color = palette.exampleText;
+                  glyph.style.fontSize = `${Math.round(metrics.boxSize * 0.72)}px`;
+                  glyph.textContent = item.char;
+                  box.appendChild(glyph);
+                }
+
+                boxesRow.appendChild(box);
+              }
+
+              groupEl.appendChild(boxesRow);
+              rowEl.appendChild(groupEl);
+            });
+
+            rowsWrap.appendChild(rowEl);
+          });
+
+          pageEl.appendChild(rowsWrap);
+
+          // Footer
+          const footerEl = document.createElement('div');
+          footerEl.className = 'mt-auto pt-3 flex items-center justify-between text-[11px] text-slate-400';
+          footerEl.innerHTML = `<span>共 ${state.items.length} 字 · 每字 ${state.blankCount} 格练习</span><span>第 ${pIdx + 1} / ${pages.length} 页</span>`;
+          pageEl.appendChild(footerEl);
+
+          pagesContainer.appendChild(pageEl);
+        });
+
+        scalePreviewToFit();
+      }
+
+      function scalePreviewToFit() {
+        const vw = a4Viewport.clientWidth;
+        const wrappers = pagesContainer.querySelectorAll('.a4-page-wrapper');
+        if (vw < A4_W + 16) {
+          const scale = Math.max(0.35, (vw - 8) / A4_W);
+          wrappers.forEach((el) => {
+            el.style.transform = `scale(${scale})`;
+            el.style.marginBottom = `${24 - A4_H * (1 - scale)}px`;
+          });
+        } else {
+          wrappers.forEach((el) => {
+            el.style.transform = '';
+            el.style.marginBottom = '24px';
+          });
+        }
+      }
+
+      // Render high-res A4 Canvas for PNG & PDF Export
+      function renderPageToCanvas(page, pIdx, totalPages, metrics) {
+        const canvas = document.createElement('canvas');
+        canvas.width = EXPORT_W;
+        canvas.height = EXPORT_H;
+        const ctx = canvas.getContext('2d');
+
+        // White A4 background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+
+        const scaleX = EXPORT_W / A4_W;
+        const scaleY = EXPORT_H / A4_H;
+        ctx.scale(scaleX, scaleY);
+
+        const palette = getGridPalette();
+        let curY = PAD_TOP;
+
+        // Header
+        if (page.isFirst) {
+          ctx.fillStyle = '#1E293B';
+          ctx.font = 'bold 24px "KaiTi", "STKaiti", "Songti SC", "Microsoft YaHei", serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(state.title || '汉字拼音默写练习', A4_W / 2, curY);
+          curY += 36;
+
+          if (state.showMeta) {
+            ctx.fillStyle = '#475569';
+            ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'left';
+            const metaLabels = ['班级：______________', '姓名：______________', '日期：______________', '得分：________'];
+            const step = CONTENT_W / 4;
+            metaLabels.forEach((lbl, i) => {
+              ctx.fillText(lbl, PAD_X + i * step, curY);
+            });
+            curY += 20;
+            ctx.strokeStyle = '#D6D3D1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(PAD_X, curY);
+            ctx.lineTo(A4_W - PAD_X, curY);
+            ctx.stroke();
+            curY += 20;
+          } else {
+            curY += 12;
+          }
+        } else {
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          ctx.fillText(state.title || '汉字拼音默写练习', PAD_X, curY);
+          ctx.textAlign = 'right';
+          ctx.fillText(`第 ${pIdx + 1} 页`, A4_W - PAD_X, curY);
+          curY += 20;
+          ctx.strokeStyle = '#E7E5E4';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(PAD_X, curY);
+          ctx.lineTo(A4_W - PAD_X, curY);
+          ctx.stroke();
+          curY += 16;
+        }
+
+        // Rows
+        page.rows.forEach((row) => {
+          let curX = PAD_X;
+
+          row.forEach(({ item }) => {
+            let boxTopY = curY;
+
+            // Pinyin
+            if (state.showPinyin) {
+              if (state.showPinyinLines) {
+                const lineOffsets = [2, 9, 17, 24];
+                lineOffsets.forEach((off, li) => {
+                  ctx.save();
+                  ctx.strokeStyle = (li === 0 || li === 3) ? palette.pinyinLine : palette.pinyinMid;
+                  ctx.lineWidth = (li === 0 || li === 3) ? 0.8 : 0.7;
+                  if (li === 1 || li === 2) ctx.setLineDash([2, 2]);
+                  ctx.beginPath();
+                  ctx.moveTo(curX, curY + off);
+                  ctx.lineTo(curX + metrics.boxSize, curY + off);
+                  ctx.stroke();
+                  ctx.restore();
+                });
+              }
+
+              ctx.fillStyle = '#334155';
+              const pyFontSize = Math.max(12, Math.round(metrics.boxSize * 0.25));
+              ctx.font = `${pyFontSize}px Arial, "Helvetica Neue", sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(item.pinyin, curX + metrics.boxSize / 2, curY + metrics.pinyinH / 2);
+
+              boxTopY += metrics.pinyinH + metrics.pinyinGap;
+            }
+
+            // Boxes
+            const total = 1 + state.blankCount;
+            for (let b = 0; b < total; b++) {
+              const bx = curX + b * (metrics.boxSize + metrics.boxGap);
+              const by = boxTopY;
+              const bs = metrics.boxSize;
+
+              // Outer border
+              ctx.strokeStyle = palette.border;
+              ctx.lineWidth = 1.2;
+              ctx.setLineDash([]);
+              ctx.strokeRect(bx, by, bs, bs);
+
+              // Inner dashed crosshair
+              ctx.save();
+              ctx.strokeStyle = palette.dash;
+              ctx.lineWidth = 0.8;
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(bx + bs / 2, by + 1);
+              ctx.lineTo(bx + bs / 2, by + bs - 1);
+              ctx.moveTo(bx + 1, by + bs / 2);
+              ctx.lineTo(bx + bs - 1, by + bs / 2);
+              ctx.stroke();
+              ctx.restore();
+
+              // Red example character in first box
+              if (b === 0) {
+                ctx.fillStyle = palette.exampleText;
+                const charFontSize = Math.round(bs * 0.72);
+                ctx.font = `500 ${charFontSize}px ${getFontStack()}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(item.char, bx + bs / 2, by + bs / 2 + bs * 0.03);
+              }
+            }
+
+            curX += metrics.groupW + metrics.groupGapX;
+          });
+
+          curY += metrics.rowH + metrics.rowGapY;
+        });
+
+        // Footer
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textBaseline = 'bottom';
+        ctx.textAlign = 'left';
+        ctx.fillText(`共 ${state.items.length} 字 · 每字 ${state.blankCount} 格练习`, PAD_X, A4_H - PAD_BOTTOM + 12);
+        ctx.textAlign = 'right';
+        ctx.fillText(`第 ${pIdx + 1} / ${totalPages} 页`, A4_W - PAD_X, A4_H - PAD_BOTTOM + 12);
+
+        return canvas;
+      }
+
+      async function exportA4Images() {
+        if (state.items.length === 0) {
+          showToast('请先输入汉字并生成默写');
+          return;
+        }
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
+        const { pages, metrics } = buildPagesLayout();
+        pages.forEach((page, idx) => {
+          const canvas = renderPageToCanvas(page, idx, pages.length, metrics);
+          const dataUrl = canvas.toDataURL('image/png');
+          setTimeout(() => {
+            const link = document.createElement('a');
+            link.download = pages.length > 1
+              ? `${state.title || '汉字默写'}_第${idx + 1}页_A4.png`
+              : `${state.title || '汉字默写'}_A4.png`;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }, idx * 250);
+        });
+        showToast(`已导出 ${pages.length} 张 A4 高清图片 (2480×3508)`);
+      }
+
+      async function exportPdf() {
+        if (state.items.length === 0) {
+          showToast('请先输入汉字并生成默写');
+          return;
+        }
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF 库加载中，正在为您调用系统打印另存为 PDF');
+          window.print();
+          return;
+        }
+        const { pages, metrics } = buildPagesLayout();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        pages.forEach((page, idx) => {
+          if (idx > 0) pdf.addPage('a4', 'portrait');
+          const canvas = renderPageToCanvas(page, idx, pages.length, metrics);
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+          pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        });
+
+        pdf.save(`${state.title || '汉字拼音默写练习'}.pdf`);
+        showToast(`已导出 PDF（共 ${pages.length} 页 A4）`);
+      }
+
+      // Modal for editing Pinyin
+      function openPinyinModal(index) {
+        state.editingIndex = index;
+        const item = state.items[index];
+        modalChar.textContent = item.char;
+        modalInput.value = item.pinyin;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => modalInput.focus(), 50);
+      }
+
+      function closePinyinModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        state.editingIndex = -1;
+      }
+
+      modalSave.addEventListener('click', () => {
+        if (state.editingIndex >= 0 && state.items[state.editingIndex]) {
+          state.items[state.editingIndex].pinyin = modalInput.value.trim();
+          renderPreview();
+          showToast('拼音已更新');
+        }
+        closePinyinModal();
+      });
+
+      modalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') modalSave.click();
+        if (e.key === 'Escape') closePinyinModal();
+      });
+      modalClose.addEventListener('click', closePinyinModal);
+      modalCancel.addEventListener('click', closePinyinModal);
+
+      // Event Listeners
+      hanziInput.addEventListener('input', () => {
+        const chars = extractChineseChars(hanziInput.value);
+        charCountEl.textContent = `共 ${chars.length} 个汉字`;
+      });
+
+      btnGenerate.addEventListener('click', () => {
+        const chars = extractChineseChars(hanziInput.value);
+        if (chars.length === 0) {
+          showToast('请输入至少一个汉字');
+          state.items = [];
+          renderPreview();
+          return;
+        }
+        computeItems(hanziInput.value);
+        renderPreview();
+        showToast(`已生成 ${chars.length} 个汉字的默写单`);
+      });
+
+      btnClear.addEventListener('click', () => {
+        hanziInput.value = '';
+        state.items = [];
+        renderPreview();
+        hanziInput.focus();
+      });
+
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          hanziInput.value = btn.getAttribute('data-text') || '';
+          computeItems(hanziInput.value);
+          renderPreview();
+        });
+      });
+
+      function updateBlankCount(val) {
+        const clamped = Math.max(1, Math.min(11, val));
+        state.blankCount = clamped;
+        blankRange.value = clamped;
+        blankValEl.textContent = clamped;
+        blankHintEl.textContent = clamped;
+        renderPreview();
+      }
+
+      blankRange.addEventListener('input', (e) => updateBlankCount(parseInt(e.target.value, 10)));
+      btnBlankDec.addEventListener('click', () => updateBlankCount(state.blankCount - 1));
+      btnBlankInc.addEventListener('click', () => updateBlankCount(state.blankCount + 1));
+
+      document.querySelectorAll('.layout-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.layoutMode = btn.getAttribute('data-layout');
+          document.querySelectorAll('.layout-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-white', active);
+            b.classList.toggle('text-slate-800', active);
+            b.classList.toggle('shadow-sm', active);
+            b.classList.toggle('text-slate-500', !active);
+          });
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll('.color-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.gridColor = btn.getAttribute('data-color');
+          document.querySelectorAll('.color-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-white', active);
+            b.classList.toggle('text-slate-800', active);
+            b.classList.toggle('shadow-sm', active);
+            b.classList.toggle('text-slate-500', !active);
+          });
+          renderPreview();
+        });
+      });
+
+      boxSizeSelect.addEventListener('change', (e) => {
+        state.boxSizeMode = e.target.value;
+        renderPreview();
+      });
+
+      fontSelect.addEventListener('change', async (e) => {
+        state.fontKey = e.target.value;
+        renderPreview();
+        if (document.fonts && document.fonts.ready) {
+          try {
+            await document.fonts.ready;
+            renderPreview();
+          } catch (err) {}
+        }
+      });
+
+      titleInput.addEventListener('input', (e) => {
+        state.title = e.target.value;
+        renderPreview();
+      });
+
+      togglePinyin.addEventListener('change', (e) => {
+        state.showPinyin = e.target.checked;
+        renderPreview();
+      });
+
+      togglePinyinLines.addEventListener('change', (e) => {
+        state.showPinyinLines = e.target.checked;
+        renderPreview();
+      });
+
+      toggleMeta.addEventListener('change', (e) => {
+        state.showMeta = e.target.checked;
+        renderPreview();
+      });
+
+      btnExportPng.addEventListener('click', exportA4Images);
+      btnExportPdf.addEventListener('click', exportPdf);
+      btnPrint.addEventListener('click', () => window.print());
+
+      window.addEventListener('resize', scalePreviewToFit);
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m]));
+      }
+
+      // Initialize on load
+      window.addEventListener('load', () => {
+        computeItems(hanziInput.value);
+        renderPreview();
+      });
+    })();
+  </script>
+</body>
+</html>
