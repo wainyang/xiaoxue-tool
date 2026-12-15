@@ -6,61 +6,90 @@
   <title>小学生学习网页工具合集</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background-color: #F6F4EF;
-      color: #1E293B;
+      background-color: #F7F5F0;
+      background-image:
+        radial-gradient(at 8% 0%, rgba(217, 56, 41, 0.06) 0px, transparent 45%),
+        radial-gradient(at 92% 4%, rgba(37, 99, 235, 0.06) 0px, transparent 45%);
+      color: #0F172A;
+    }
+    .tool-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col antialiased">
 
-  <!-- Header -->
-  <header class="bg-white border-b border-stone-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">小学生学习网页工具合集</h1>
-        <p class="text-sm text-slate-500 mt-1">轻量、免安装、开箱即用的个人网页小工具集合</p>
+  <!-- Sticky Glass Header -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D93829] to-[#EA580C] text-white flex items-center justify-center text-xl font-extrabold shadow-md shadow-red-500/20 ring-1 ring-inset ring-white/20">
+          学
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">小学生学习网页工具合集</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/80 text-amber-800 border border-amber-200/70">5 款工具</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">轻量免安装 · 手机电脑通用 · 支持高清 A4 打印与 PDF 导出</p>
+        </div>
       </div>
-      <div class="relative w-full sm:w-64">
-        <input id="search-input" type="text" placeholder="搜索工具名称或标签..."
-          class="w-full rounded-xl border border-stone-300 bg-stone-50/70 px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#D93829]/20 focus:border-[#D93829] transition" />
+
+      <!-- Search -->
+      <div class="relative w-full sm:w-72">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" placeholder="搜索工具名称、学科或标签..."
+          class="w-full rounded-2xl border border-stone-200/90 bg-stone-100/70 pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-[#D93829]/10 focus:border-[#D93829]/60 transition" />
       </div>
     </div>
   </header>
 
   <!-- Main -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Category Filter -->
-    <div id="category-bar" class="flex flex-wrap items-center gap-2"></div>
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
+    <!-- Category Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="category-bar" class="flex flex-wrap items-center gap-2"></div>
+      <span id="result-count" class="text-xs font-medium text-slate-500"></span>
+    </div>
 
-    <!-- Tools Grid -->
-    <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <!-- Bento Tools Grid -->
+    <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-stone-200">
-      <p class="text-slate-500 text-sm">没有找到匹配的工具，试试其他关键词吧。</p>
+    <div id="empty-state" class="hidden text-center py-20 bg-white/90 rounded-3xl border border-stone-200/80 shadow-sm">
+      <div class="text-3xl mb-2">🔍</div>
+      <p class="text-slate-700 font-semibold text-sm">没有找到匹配的工具</p>
+      <p class="text-slate-400 text-xs mt-1">试试切换分类或清空搜索关键词</p>
     </div>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-stone-200 bg-white/60 py-4 text-center text-xs text-slate-400">
-    纯静态网页工具合集 · 后续新增工具只需在 <code class="px-1 py-0.5 bg-stone-100 rounded text-slate-600">index.html</code> 的 <code class="px-1 py-0.5 bg-stone-100 rounded text-slate-600">TOOLS</code> 数组中追加一项
+  <footer class="border-t border-stone-200/80 bg-white/60 backdrop-blur-sm py-5 text-center text-xs text-slate-400">
+    纯静态开源网页工具合集 · 后续新增工具只需将 HTML 放入 <code class="px-1.5 py-0.5 bg-stone-200/70 rounded-md text-slate-600 font-mono">tools/</code> 并在 <code class="px-1.5 py-0.5 bg-stone-200/70 rounded-md text-slate-600 font-mono">index.html</code> 追加配置
   </footer>
 
   <script>
-    // 新增工具时，只需在下方 TOOLS 数组中添加一项配置，并将对应 HTML 文件放入 tools/ 目录即可
     const TOOLS = [
       {
         id: 'hanzi-dictation',
         title: '汉字拼音田字格默写生成器',
-        desc: '输入汉字自动标注拼音与四线三格，红色示例字搭配自定义空白田字格，支持省纸排版、标准楷体与手写字体，以及高清 A4 图片与 PDF 导出。',
+        desc: '输入汉字自动标注拼音与四线三格，红色示例字搭配自定义空白田字格，支持省纸排版、标准楷体与多种手写体，一键导出高清 A4 图片与 PDF。',
         category: '语文',
         icon: '默',
-        color: '#D93829',
+        gradient: 'from-[#D93829] to-[#E11D48]',
+        shadow: 'shadow-red-500/20',
+        accentText: 'text-[#D93829]',
         path: './tools/hanzi-dictation.html',
-        tags: ['拼音', '田字格', 'A4打印', 'PDF']
+        tags: ['拼音注音', '田字格', 'A4/PDF']
       },
       {
         id: 'math-practice',
@@ -68,17 +97,21 @@
         desc: '支持 10/20/100 以内加减法、表内乘除法及混合运算，自由设置题量与列数，一键生成 A4 口算练习卷与家长批改答案页。',
         category: '数学',
         icon: '算',
-        color: '#2563EB',
+        gradient: 'from-blue-600 to-indigo-600',
+        shadow: 'shadow-blue-500/20',
+        accentText: 'text-blue-600',
         path: './tools/math-practice.html',
-        tags: ['口算', '加减乘除', '答案页', 'PDF']
+        tags: ['口算训练', '自动出题', '答案页']
       },
       {
         id: 'english-words',
         title: '小学英语单词四线三格默写卡',
-        desc: '输入英语单词与中文释义，支持标准英语语音朗读、描红抄写、看中默英/看英写中，一键导出 A4 图片或 PDF。',
+        desc: '输入英语单词与中文释义，支持标准英语语音朗读、四线三格描红抄写、看中默英/看英写中，一键导出 A4 图片或 PDF。',
         category: '英语',
         icon: 'Aa',
-        color: '#059669',
+        gradient: 'from-emerald-600 to-teal-600',
+        shadow: 'shadow-emerald-500/20',
+        accentText: 'text-emerald-600',
         path: './tools/english-words.html',
         tags: ['四线三格', '单词听写', '语音朗读']
       },
@@ -88,19 +121,23 @@
         desc: '支持点读背诵九九乘法口诀表、遮罩得数自测，以及 10 题一轮的随机趣味闯关测验，帮低年级孩子轻松熟记口诀。',
         category: '数学',
         icon: '×',
-        color: '#D97706',
+        gradient: 'from-amber-500 to-orange-500',
+        shadow: 'shadow-amber-500/20',
+        accentText: 'text-amber-600',
         path: './tools/multiplication-table.html',
-        tags: ['九九乘法', '点读', '闯关测验']
+        tags: ['九九乘法', '点读背诵', '闯关测验']
       },
       {
         id: 'homework-checklist',
         title: '小学生每日作业打卡与专注钟',
-        desc: '按学科规划每日作业与阅读运动任务，完成点亮星星奖励，内置 15/20/25 分钟专注倒计时，并支持直接打印纸质打卡表。',
+        desc: '按学科规划每日作业与阅读运动任务，完成点亮星星奖励，内置 15/20/25 分钟环形专注倒计时，并支持直接打印纸质打卡表。',
         category: '习惯养成',
         icon: '✓',
-        color: '#7C3AED',
+        gradient: 'from-violet-600 to-purple-600',
+        shadow: 'shadow-violet-500/20',
+        accentText: 'text-violet-600',
         path: './tools/homework-checklist.html',
-        tags: ['作业打卡', '专注计时', '可打印']
+        tags: ['作业打卡', '专注番茄钟', '可打印']
       }
     ];
 
@@ -108,6 +145,7 @@
     let searchQuery = '';
 
     const categoryBar = document.getElementById('category-bar');
+    const resultCount = document.getElementById('result-count');
     const toolsGrid = document.getElementById('tools-grid');
     const emptyState = document.getElementById('empty-state');
     const searchInput = document.getElementById('search-input');
@@ -116,13 +154,14 @@
       const categories = ['全部', ...Array.from(new Set(TOOLS.map(t => t.category)))];
       categoryBar.innerHTML = '';
       categories.forEach((cat) => {
+        const count = cat === '全部' ? TOOLS.length : TOOLS.filter(t => t.category === cat).length;
         const btn = document.createElement('button');
         btn.type = 'button';
         const isActive = cat === activeCategory;
         btn.className = isActive
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-white shadow-sm transition'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition';
-        btn.textContent = cat;
+          ? 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm transition'
+          : 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-white/90 border border-stone-200/90 text-slate-600 hover:bg-white hover:border-stone-300 transition';
+        btn.innerHTML = `<span>${cat}</span><span class="${isActive ? 'text-slate-300' : 'text-slate-400'}">${count}</span>`;
         btn.addEventListener('click', () => {
           activeCategory = cat;
           renderCategories();
@@ -139,10 +178,12 @@
         const matchQuery = !q ||
           t.title.toLowerCase().includes(q) ||
           t.desc.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
           t.tags.some(tag => tag.toLowerCase().includes(q));
         return matchCat && matchQuery;
       });
 
+      resultCount.textContent = `显示 ${filtered.length} / ${TOOLS.length} 个工具`;
       toolsGrid.innerHTML = '';
       if (filtered.length === 0) {
         emptyState.classList.remove('hidden');
@@ -153,23 +194,23 @@
       filtered.forEach((tool) => {
         const card = document.createElement('a');
         card.href = tool.path;
-        card.className = 'group bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-stone-300 transition flex flex-col justify-between';
+        card.className = 'tool-card group bg-white/95 rounded-3xl border border-stone-200/90 p-6 shadow-sm hover:shadow-xl hover:shadow-slate-900/5 hover:border-stone-300 flex flex-col justify-between';
         card.innerHTML = `
           <div>
             <div class="flex items-start justify-between gap-3">
-              <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center text-xl font-bold shadow-sm shrink-0" style="background-color: ${tool.color}">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${tool.gradient} text-white flex items-center justify-center text-xl font-extrabold shadow-md ${tool.shadow} ring-1 ring-inset ring-white/20 shrink-0">
                 ${tool.icon}
               </div>
-              <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-stone-100 text-slate-600">${tool.category}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-slate-600 border border-stone-200/60">${tool.category}</span>
             </div>
-            <h2 class="mt-4 text-base font-bold text-slate-800 group-hover:text-[#D93829] transition">${tool.title}</h2>
-            <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">${tool.desc}</p>
+            <h2 class="mt-5 text-[17px] font-bold text-slate-900 group-hover:${tool.accentText} transition-colors leading-snug">${tool.title}</h2>
+            <p class="mt-2 text-[13px] text-slate-500 leading-relaxed">${tool.desc}</p>
           </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+          <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1.5">
-              ${tool.tags.map(tag => `<span class="text-[11px] px-2 py-0.5 rounded bg-stone-100 text-slate-600">${tag}</span>`).join('')}
+              ${tool.tags.map(tag => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-stone-100/90 text-slate-600">${tag}</span>`).join('')}
             </div>
-            <span class="text-xs font-semibold text-[#D93829] shrink-0 group-hover:translate-x-0.5 transition-transform">打开 →</span>
+            <span class="text-xs font-bold ${tool.accentText} shrink-0 inline-flex items-center gap-0.5 group-hover:translate-x-1 transition-transform">打开 <span>→</span></span>
           </div>
         `;
         toolsGrid.appendChild(card);
