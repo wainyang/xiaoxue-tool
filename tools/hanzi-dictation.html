@@ -11,30 +11,29 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@free-fonts/kaiyuan-kai-sc@0.0.3/kaiyuan-kai-sc.css" />
   <style>
-
     :root {
-      --paper-bg: #F6F4EF;
+      --paper-bg: #F7F5F0;
       --ink: #1E293B;
       --cinnabar: #D93829;
-      --cinnabar-hover: #B92B1E;
     }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: #F7F5F0;
-      background-image: radial-gradient(at 8% 0%, rgba(217, 56, 41, 0.05) 0px, transparent 45%), radial-gradient(at 92% 4%, rgba(37, 99, 235, 0.05) 0px, transparent 45%);
+      background-image:
+        radial-gradient(at 8% 0%, rgba(217, 56, 41, 0.05) 0px, transparent 45%),
+        radial-gradient(at 92% 4%, rgba(37, 99, 235, 0.05) 0px, transparent 45%);
       color: var(--ink);
     }
 
     .font-kaiti {
-      font-family: "KaiTi", "STKaiti", "BiauKai", "DFKai-SB", "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-family: "Kaiyuan Kai SC", "LXGW WenKai", "KaiTi", "STKaiti", serif;
     }
 
-    /* A4 Sheet Preview Scaling */
     .a4-viewport {
       width: 100%;
       overflow-x: auto;
-      padding: 12px 0 32px;
+      padding: 16px 0 32px;
     }
 
     .a4-page-wrapper {
@@ -57,7 +56,6 @@
       }
     }
 
-    /* Tianzige Box */
     .tianzige {
       position: relative;
       box-sizing: border-box;
@@ -83,7 +81,6 @@
       font-weight: 500;
     }
 
-    /* Pinyin 四线三格 */
     .pinyin-box {
       position: relative;
       display: flex;
@@ -94,7 +91,7 @@
     }
 
     .pinyin-box:hover {
-      background-color: rgba(217, 56, 41, 0.06);
+      background-color: rgba(217, 56, 41, 0.07);
       border-radius: 3px;
     }
 
@@ -109,10 +106,10 @@
       z-index: 1;
       font-family: Arial, "Helvetica Neue", sans-serif;
       color: #334155;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
-    /* Print Styles */
     @media print {
       @page {
         size: A4 portrait;
@@ -130,6 +127,8 @@
       .a4-viewport {
         padding: 0 !important;
         overflow: visible !important;
+        background: transparent !important;
+        border: none !important;
       }
       .a4-page-wrapper {
         box-shadow: none !important;
@@ -158,46 +157,30 @@
         <a href="../index.html" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100/90 hover:bg-stone-200 text-slate-600 border border-stone-200/60 transition mr-1" title="返回工具合集首页">
           ← 合集
         </a>
-        <div class="w-9 h-9 rounded-lg bg-[#D93829] text-white flex items-center justify-center font-kaiti text-xl font-bold shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D93829] to-[#E11D48] text-white flex items-center justify-center font-kaiti text-xl font-bold shadow-sm">
           默
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">汉字拼音田字格默写生成器</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">输入汉字自动标注拼音，生成红色示例与自定义空白田字格，支持 A4 图片与 PDF 导出</p>
+          <p class="text-xs text-slate-500 hidden sm:block">空格分隔字词、换行分段，自动混排单字、词语成语、括号填空与句子</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btn-export-png" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 active:scale-[0.99] transition shadow-sm">
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-            <polyline points="21 15 16 10 5 21"></polyline>
-          </svg>
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 active:scale-[0.98] transition shadow-sm">
           导出 A4 图片
         </button>
 
         <button id="btn-export-pdf" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.99] transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="12" y1="18" x2="12" y2="12"></line>
-            <polyline points="9 15 12 18 15 15"></polyline>
-          </svg>
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.98] transition shadow-sm">
           导出 PDF
         </button>
 
         <button id="btn-print" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white border border-stone-300 text-slate-700 hover:bg-stone-50 transition shadow-sm"
           title="调用系统打印">
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
-          </svg>
-          <span class="hidden sm:inline">打印</span>
+          打印
         </button>
       </div>
     </div>
@@ -207,60 +190,77 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- Left Control Panel -->
-    <section class="no-print lg:col-span-4 bg-white/95 rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-5 lg:sticky lg:top-20">
+    <section class="no-print lg:col-span-4 bg-white/95 rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
       <!-- Input Area -->
       <div>
-        <div class="flex items-center justify-between mb-2">
-          <label for="hanzi-input" class="text-sm font-semibold text-slate-800">输入汉字</label>
-          <span id="char-count" class="text-xs text-slate-500">共 10 个汉字</span>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="hanzi-input" class="text-sm font-semibold text-slate-800">输入字词句（空格隔开，换行另起一行）</label>
+          <span id="item-count" class="text-xs text-slate-500">共 0 项</span>
         </div>
-        <textarea id="hanzi-input" rows="4"
-          class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D93829]/25 focus:border-[#D93829] transition resize-y"
-          placeholder="请输入需要默写的汉字、词语或古诗，例如：春眠不觉晓，处处闻啼鸟。">春眠不觉晓处处闻啼鸟</textarea>
+        <textarea id="hanzi-input" rows="5"
+          class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D93829]/25 focus:border-[#D93829] transition resize-y"
+          placeholder="例如：&#10;纸 船 纸条 乐极生悲&#10;（漂亮）的纸船 （美丽）的风筝&#10;春眠不觉晓，处处闻啼鸟。">纸 船 纸条 乐极生悲
+（漂亮）的纸船 （美丽）的风筝
+春眠不觉晓，处处闻啼鸟。</textarea>
 
         <!-- Quick Samples -->
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
           <span class="text-xs text-slate-400 mr-0.5">示例：</span>
-          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="春眠不觉晓处处闻啼鸟">春晓</button>
-          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="天地玄黄宇宙洪荒">千字文</button>
-          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition" data-text="大小多少牛羊马鸟">识字词</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition"
+            data-text="纸 船 纸条 乐极生悲&#10;（漂亮）的纸船 （美丽）的风筝&#10;春眠不觉晓，处处闻啼鸟。">字词句混排</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition"
+            data-text="春 眠 不 觉 晓 处 处 闻 啼 鸟">单字练写</button>
+          <button type="button" class="sample-btn text-xs px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200 text-slate-700 transition"
+            data-text="（扎）风筝 （爬）屋顶&#10;（放）风筝 （上）屋顶&#10;太（极） 年（级） 乐（极）生悲">括号填空</button>
           <button type="button" id="btn-clear" class="text-xs px-2 py-1 rounded-md text-rose-600 hover:bg-rose-50 transition ml-auto">清空</button>
         </div>
       </div>
 
       <!-- Primary Generate Button -->
       <button id="btn-generate" type="button"
-        class="w-full py-2.5 px-4 rounded-xl bg-[#D93829] hover:bg-[#B92B1E] text-white font-semibold text-sm shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
+        class="w-full py-2.5 px-4 rounded-xl bg-[#D93829] hover:bg-[#B92B1E] text-white font-semibold text-sm shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
         生成默写
       </button>
 
+      <!-- Settings -->
       <div class="border-t border-stone-100 pt-4 space-y-4">
-        <!-- Blank Boxes Count -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="blank-count-range" class="text-sm font-medium text-slate-700">后面空白田字格数量</label>
-            <span class="text-sm font-bold text-[#D93829]"><span id="blank-count-val">6</span> 个</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <button id="btn-blank-dec" type="button" class="w-8 h-8 rounded-lg border border-stone-300 flex items-center justify-center text-slate-600 hover:bg-stone-50 font-bold">-</button>
-            <input id="blank-count-range" type="range" min="1" max="11" value="6" class="flex-1 accent-[#D93829] cursor-pointer" />
-            <button id="btn-blank-inc" type="button" class="w-8 h-8 rounded-lg border border-stone-300 flex items-center justify-center text-slate-600 hover:bg-stone-50 font-bold">+</button>
-          </div>
-          <p class="text-xs text-slate-400 mt-1">每组包含 1 个红色示例格 + <span id="blank-count-hint">6</span> 个空白练习格</p>
+          <label for="style-mode-select" class="block text-xs font-medium text-slate-600 mb-1.5">默写呈现方式</label>
+          <select id="style-mode-select" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
+            <option value="example-copy" selected>红色示例 + 空白练写格（适合抄写/巩固）</option>
+            <option value="dictation">看拼音默写（纯空白格 / 括号填空）</option>
+            <option value="trace">红色字帖（全部描红）</option>
+          </select>
         </div>
 
-        <!-- Layout Mode & Grid Size -->
+        <!-- Copy Counts (for example-copy mode) -->
+        <div id="copy-settings" class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="char-blank-range" class="text-xs font-medium text-slate-700">单个汉字后面空白格数</label>
+              <span class="text-xs font-bold text-[#D93829]"><span id="char-blank-val">4</span> 个</span>
+            </div>
+            <input id="char-blank-range" type="range" min="0" max="10" value="4" class="w-full accent-[#D93829] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="word-repeat-range" class="text-xs font-medium text-slate-700">词语/句子重复抄写次数</label>
+              <span class="text-xs font-bold text-[#D93829]"><span id="word-repeat-val">1</span> 遍</span>
+            </div>
+            <input id="word-repeat-range" type="range" min="0" max="3" value="1" class="w-full accent-[#D93829] cursor-pointer" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1.5">排版方式</label>
-            <div class="grid grid-cols-2 rounded-lg bg-stone-100 p-0.5 text-xs">
-              <button type="button" class="layout-btn py-1.5 rounded-md font-medium transition bg-white text-slate-800 shadow-sm" data-layout="flow">紧凑排列</button>
-              <button type="button" class="layout-btn py-1.5 rounded-md font-medium transition text-slate-500 hover:text-slate-700" data-layout="row">每字一行</button>
-            </div>
+            <label for="box-size-select" class="block text-xs font-medium text-slate-600 mb-1.5">方格大小</label>
+            <select id="box-size-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
+              <option value="40">小号 (10.5mm)</option>
+              <option value="46" selected>适中 (12.2mm)</option>
+              <option value="52">标准 (13.8mm)</option>
+              <option value="60">偏大 (16mm)</option>
+            </select>
           </div>
 
           <div>
@@ -272,21 +272,7 @@
           </div>
         </div>
 
-        <!-- Box Size, Font & Title -->
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="box-size-select" class="block text-xs font-medium text-slate-600 mb-1.5">方格大小</label>
-            <select id="box-size-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
-              <option value="auto" selected>自动省纸适配</option>
-              <option value="36">极小 (9.5mm)</option>
-              <option value="42">小号 (11mm)</option>
-              <option value="48">适中 (12.7mm)</option>
-              <option value="54">标准 (14.3mm)</option>
-              <option value="62">偏大 (16.4mm)</option>
-              <option value="70">大号 (18.5mm)</option>
-            </select>
-          </div>
-
           <div>
             <label for="font-select" class="block text-xs font-medium text-slate-600 mb-1.5">汉字字体</label>
             <select id="font-select" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:border-[#D93829]">
@@ -305,15 +291,14 @@
               </optgroup>
             </select>
           </div>
+
+          <div>
+            <label for="sheet-title-input" class="block text-xs font-medium text-slate-600 mb-1.5">默写单标题</label>
+            <input id="sheet-title-input" type="text" value="汉字拼音默写练习"
+              class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-[#D93829]" />
+          </div>
         </div>
 
-        <div>
-          <label for="sheet-title-input" class="block text-xs font-medium text-slate-600 mb-1.5">默写单标题</label>
-          <input id="sheet-title-input" type="text" value="汉字拼音默写练习"
-            class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-[#D93829]" />
-        </div>
-
-        <!-- Toggles -->
         <div class="space-y-2 pt-1">
           <label class="flex items-center justify-between cursor-pointer">
             <span class="text-xs font-medium text-slate-700">显示拼音</span>
@@ -331,7 +316,7 @@
       </div>
 
       <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 px-3 py-2.5 text-xs text-amber-800 leading-relaxed">
-        小贴士：点击预览区任意拼音可手动修改多音字读音；导出 A4 图片为 <strong>2480×3508</strong> 高清像素，适合直接打印。
+        用法提示：用<strong>空格</strong>隔开单个汉字、词语或成语可并排省纸；用<strong>回车换行</strong>另起一行；带括号如 <code class="bg-amber-100 px-1 rounded">（漂亮）的纸船</code> 可自动挖空；点击预览区拼音可修改多音字。
       </div>
     </section>
 
@@ -369,53 +354,57 @@
 
   <script>
     (function () {
-      // Logical A4 dimensions at 96 DPI: 794 x 1123
-      const A4_W = 794;
-      const A4_H = 1123;
-      const PAD_X = 40;
-      const PAD_TOP = 36;
-      const PAD_BOTTOM = 36;
+      const A4_W = 794, A4_H = 1123;
+      const PAD_X = 40, PAD_TOP = 36, PAD_BOTTOM = 36;
       const CONTENT_W = A4_W - PAD_X * 2; // 714
+      const EXPORT_W = 2480, EXPORT_H = 3508;
 
-      // Export high-res A4 (300 DPI: 2480 x 3508)
-      const EXPORT_W = 2480;
-      const EXPORT_H = 3508;
+      const FALLBACK_PINYIN = {
+        '春':'chūn','眠':'mián','不':'bù','觉':'jué','晓':'xiǎo','处':'chù','闻':'wén','啼':'tí','鸟':'niǎo',
+        '纸':'zhǐ','船':'chuán','条':'tiáo','可':'kě','是':'shì','和':'hé','好':'hǎo','乐':'lè','极':'jí',
+        '生':'shēng','悲':'bēi','胆':'dǎn','大':'dà','包':'bāo','天':'tiān','漂':'piào','亮':'liàng',
+        '美':'měi','丽':'lì','扎':'zā','风':'fēng','筝':'zhēng','爬':'pá','屋':'wū','顶':'dǐng',
+        '太':'tài','年':'nián','级':'jí','的':'de','放':'fàng','上':'shàng'
+      };
 
       const state = {
-        rawText: '春眠不觉晓处处闻啼鸟',
-        items: [], // { char, pinyin }
-        blankCount: 6,
-        layoutMode: 'flow', // 'row' | 'flow'
-        gridColor: 'red', // 'red' | 'gray'
-        boxSizeMode: 'auto', // 'auto' | '36' | '42' | '48' | '54' | '62' | '70'
-        fontKey: 'std-kaiti', // 'std-kaiti' | 'kaiti' | 'longcang' | 'shufa' | 'zhimang' | 'maocao' | 'fangsong' | 'songti' | 'heiti'
+        // lines: [ [ { raw, kind: 'char'|'word'|'paren'|'sentence', hasParens, tokens: [{ type: 'hanzi'|'prompt'|'blank'|'punct', char, pinyin }] } ] ]
+        lines: [],
+        totalUnits: 0,
+        styleMode: 'example-copy', // 'example-copy' | 'dictation' | 'trace'
+        charBlanks: 4,
+        wordRepeats: 1,
+        boxSize: 46,
+        gridColor: 'red',
+        fontKey: 'std-kaiti',
         title: '汉字拼音默写练习',
         showPinyin: true,
         showPinyinLines: true,
         showMeta: true,
-        editingIndex: -1
+        editingTarget: null // { lineIdx, segIdx, tokIdx }
       };
 
-      // DOM refs
+      // DOM Refs
       const hanziInput = document.getElementById('hanzi-input');
-      const charCountEl = document.getElementById('char-count');
+      const itemCountEl = document.getElementById('item-count');
       const btnGenerate = document.getElementById('btn-generate');
       const btnClear = document.getElementById('btn-clear');
-      const blankRange = document.getElementById('blank-count-range');
-      const blankValEl = document.getElementById('blank-count-val');
-      const blankHintEl = document.getElementById('blank-count-hint');
-      const btnBlankDec = document.getElementById('btn-blank-dec');
-      const btnBlankInc = document.getElementById('btn-blank-inc');
+      const styleModeSelect = document.getElementById('style-mode-select');
+      const copySettings = document.getElementById('copy-settings');
+      const charBlankRange = document.getElementById('char-blank-range');
+      const charBlankVal = document.getElementById('char-blank-val');
+      const wordRepeatRange = document.getElementById('word-repeat-range');
+      const wordRepeatVal = document.getElementById('word-repeat-val');
       const boxSizeSelect = document.getElementById('box-size-select');
       const fontSelect = document.getElementById('font-select');
       const titleInput = document.getElementById('sheet-title-input');
       const togglePinyin = document.getElementById('toggle-pinyin');
       const togglePinyinLines = document.getElementById('toggle-pinyin-lines');
       const toggleMeta = document.getElementById('toggle-meta');
+
       const pagesContainer = document.getElementById('pages-container');
       const pageSummaryEl = document.getElementById('page-summary');
       const a4Viewport = document.getElementById('a4-viewport');
-
       const btnExportPng = document.getElementById('btn-export-png');
       const btnExportPdf = document.getElementById('btn-export-pdf');
       const btnPrint = document.getElementById('btn-print');
@@ -437,191 +426,296 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.add('opacity-0', 'pointer-events-none');
           toastEl.classList.remove('opacity-100');
-        }, 2600);
+        }, 2500);
       }
 
-      function extractChineseChars(text) {
-        const matches = text.match(/[\u4e00-\u9fa5]/g);
-        return matches ? matches : [];
-      }
-
-      const FALLBACK_PINYIN = {
-        '春':'chūn','眠':'mián','不':'bù','觉':'jué','晓':'xiǎo','处':'chù','闻':'wén','啼':'tí','鸟':'niǎo',
-        '天':'tiān','地':'dì','玄':'xuán','黄':'huáng','宇':'yǔ','宙':'zhòu','洪':'hóng','荒':'huāng',
-        '大':'dà','小':'xiǎo','多':'duō','少':'shǎo','牛':'niú','羊':'yáng','马':'mǎ'
-      };
-
-      function computeItems(text) {
-        const chars = extractChineseChars(text);
-        if (chars.length === 0) {
-          state.items = [];
-          return;
-        }
-        const joined = chars.join('');
-        let pyArr = [];
+      function getPinyinArray(str) {
         try {
           const lib = window.pinyinPro || (typeof pinyinPro !== 'undefined' ? pinyinPro : null);
           if (lib && typeof lib.pinyin === 'function') {
-            pyArr = lib.pinyin(joined, { type: 'array' });
+            return lib.pinyin(str, { type: 'array' });
           }
-        } catch (e) {
-          pyArr = [];
-        }
-        state.items = chars.map((ch, i) => ({
-          char: ch,
-          pinyin: pyArr[i] || FALLBACK_PINYIN[ch] || ''
-        }));
+        } catch (e) {}
+        return Array.from(str).map(ch => FALLBACK_PINYIN[ch] || '');
       }
 
-      function getBoxSize() {
-        const totalBoxes = 1 + state.blankCount;
-        const gap = 3;
-        const groupGapX = 18;
-        if (state.boxSizeMode !== 'auto') {
-          const fixed = parseInt(state.boxSizeMode, 10);
-          const maxAllowed = Math.floor((CONTENT_W - (totalBoxes - 1) * gap) / totalBoxes);
-          return Math.min(fixed, maxAllowed);
-        }
-        if (state.layoutMode === 'row') {
-          const fitted = Math.floor((CONTENT_W - (totalBoxes - 1) * gap) / totalBoxes);
-          return Math.max(36, Math.min(68, fitted));
-        } else {
-          // 紧凑省纸模式：当空白格 <= 6（总格数 <= 7）时，自动适配每行排 2 字（<= 3 格时每行 3 字）
-          const targetPerRow = totalBoxes <= 3 ? 3 : (totalBoxes <= 7 ? 2 : 1);
-          const availForGroups = CONTENT_W - (targetPerRow - 1) * groupGapX;
-          const perGroupMaxW = Math.floor(availForGroups / targetPerRow);
-          const fitted = Math.floor((perGroupMaxW - (totalBoxes - 1) * gap) / totalBoxes);
-          return Math.max(36, Math.min(54, fitted));
-        }
+      function isHanzi(ch) {
+        return /[\u4e00-\u9fa5]/.test(ch);
+      }
+
+      function parseInput() {
+        const raw = hanziInput.value || '';
+        const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let unitCount = 0;
+
+        state.lines = rawLines.map((lineStr) => {
+          const rawSegs = lineStr.split(/\s+/).filter(Boolean);
+          return rawSegs.map((segStr) => {
+            const hasParens = /[（(].+?[)）]/.test(segStr);
+            const cleanText = segStr.replace(/[（()）]/g, '');
+            const pyArr = getPinyinArray(cleanText);
+            const tokens = [];
+            let inParen = false;
+            let ci = 0;
+
+            for (const ch of segStr) {
+              if (ch === '（' || ch === '(') { inParen = true; continue; }
+              if (ch === '）' || ch === ')') { inParen = false; continue; }
+              const py = pyArr[ci] || FALLBACK_PINYIN[ch] || '';
+              ci++;
+              if (isHanzi(ch)) {
+                tokens.push({
+                  type: hasParens ? (inParen ? 'blank' : 'prompt') : 'hanzi',
+                  char: ch,
+                  pinyin: py
+                });
+              } else {
+                tokens.push({ type: 'punct', char: ch, pinyin: '' });
+              }
+            }
+
+            const hanziCount = tokens.filter(t => t.type !== 'punct').length;
+            const hasPunct = tokens.some(t => t.type === 'punct');
+            let kind = 'word';
+            if (hasParens) kind = 'paren';
+            else if (hanziCount === 1 && !hasPunct) kind = 'char';
+            else if (hanziCount >= 6 || hasPunct) kind = 'sentence';
+
+            if (tokens.length > 0) unitCount++;
+            return { raw: segStr, kind, hasParens, tokens };
+          }).filter(s => s.tokens.length > 0);
+        }).filter(l => l.length > 0);
+
+        state.totalUnits = unitCount;
+        itemCountEl.textContent = `共 ${unitCount} 项`;
       }
 
       function getFontStack() {
         switch (state.fontKey) {
-          case 'longcang':
-            return '"Long Cang", "LXGW WenKai", cursive, serif';
-          case 'shufa':
-            return '"Ma Shan Zheng", "LXGW WenKai", cursive, serif';
-          case 'zhimang':
-            return '"Zhi Mang Xing", "Ma Shan Zheng", cursive, serif';
-          case 'maocao':
-            return '"Liu Jian Mao Cao", "Zhi Mang Xing", cursive, serif';
-          case 'fangsong':
-            return '"ZCOOL XiaoWei", "Noto Serif SC", serif';
-          case 'songti':
-            return '"Noto Serif SC", "Songti SC", "SimSun", serif';
-          case 'heiti':
-            return '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
-          case 'kaiti':
-            return '"LXGW WenKai", "KaiTi", "STKaiti", "Noto Serif SC", serif';
+          case 'kaiti': return '"LXGW WenKai", "KaiTi", "STKaiti", "Noto Serif SC", serif';
+          case 'longcang': return '"Long Cang", "LXGW WenKai", cursive, serif';
+          case 'shufa': return '"Ma Shan Zheng", "LXGW WenKai", cursive, serif';
+          case 'zhimang': return '"Zhi Mang Xing", "Ma Shan Zheng", cursive, serif';
+          case 'maocao': return '"Liu Jian Mao Cao", "Zhi Mang Xing", cursive, serif';
+          case 'fangsong': return '"ZCOOL XiaoWei", "Noto Serif SC", serif';
+          case 'songti': return '"Noto Serif SC", "Songti SC", "SimSun", serif';
+          case 'heiti': return '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
           case 'std-kaiti':
-          default:
-            return '"Kaiyuan Kai SC", "KaiTi", "STKaiti", "Noto Serif SC", serif';
+          default: return '"Kaiyuan Kai SC", "KaiTi", "STKaiti", "Noto Serif SC", serif';
         }
       }
 
       function getGridPalette() {
         if (state.gridColor === 'gray') {
-          return {
-            border: '#475569',
-            dash: '#CBD5E1',
-            exampleText: '#D93829',
-            pinyinLine: '#CBD5E1',
-            pinyinMid: '#94A3B8'
-          };
+          return { border: '#475569', dash: '#CBD5E1', exampleText: '#D93829', pinyinLine: '#CBD5E1', pinyinMid: '#94A3B8' };
         }
-        return {
-          border: '#E06D66',
-          dash: '#F1B8B4',
-          exampleText: '#D93829',
-          pinyinLine: '#CBD5E1',
-          pinyinMid: '#94A3B8'
-        };
+        return { border: '#E06D66', dash: '#F1B8B4', exampleText: '#D93829', pinyinLine: '#CBD5E1', pinyinMid: '#94A3B8' };
       }
 
-      // Build logical pages layout so HTML preview and Canvas export match 100%
+      // Build unified visual rows across mixed char/word/paren/sentence segments
       function buildPagesLayout() {
-        const boxSize = getBoxSize();
+        const bs = state.boxSize;
         const boxGap = 3;
+        const groupGapX = 20;
+        const punctW = Math.round(bs * 0.45);
+        const promptW = Math.round(bs * 0.72);
         const pinyinH = state.showPinyin ? 22 : 0;
         const pinyinGap = state.showPinyin ? 3 : 0;
-        const rowGapY = state.layoutMode === 'flow' ? 12 : 16;
-        const groupGapX = 18;
-        const totalBoxes = 1 + state.blankCount;
-        const groupW = totalBoxes * boxSize + (totalBoxes - 1) * boxGap;
-        const rowH = pinyinH + pinyinGap + boxSize;
+        const rowH = pinyinH + pinyinGap + bs;
+        const rowGapY = 12;
 
-        // Build rows of groups
-        const rows = [];
-        if (state.layoutMode === 'row') {
-          state.items.forEach((item, idx) => {
-            rows.push([{ item, index: idx }]);
-          });
-        } else {
-          let currentRow = [];
-          let currentW = 0;
-          state.items.forEach((item, idx) => {
-            const needed = currentRow.length === 0 ? groupW : groupGapX + groupW;
-            if (currentW + needed <= CONTENT_W) {
-              currentRow.push({ item, index: idx });
-              currentW += needed;
+        const visualRows = [];
+
+        state.lines.forEach((lineSegs, lineIdx) => {
+          // Separate sentence segments vs inline flow segments
+          let curFlowCells = [];
+          let curFlowX = 0;
+
+          function flushFlow() {
+            if (curFlowCells.length > 0) {
+              visualRows.push({ height: rowH, isCompactBlankRow: false, cells: curFlowCells });
+              curFlowCells = [];
+              curFlowX = 0;
+            }
+          }
+
+          lineSegs.forEach((seg, segIdx) => {
+            if (seg.kind === 'sentence') {
+              flushFlow();
+              // Wrap sentence tokens into full-width rows
+              const wrapped = [];
+              let cur = [], cx = 0;
+              seg.tokens.forEach((tk, tokIdx) => {
+                const w = tk.type === 'punct' ? punctW : bs;
+                const gap = tk.type === 'punct' ? 2 : boxGap;
+                const need = cur.length === 0 ? w : gap + w;
+                if (cx + need <= CONTENT_W || cur.length === 0) {
+                  const xPos = cur.length === 0 ? 0 : cx + gap;
+                  cur.push({ tk, tokIdx, x: xPos, w });
+                  cx = xPos + w;
+                } else {
+                  wrapped.push(cur);
+                  cur = [{ tk, tokIdx, x: 0, w }];
+                  cx = w;
+                }
+              });
+              if (cur.length) wrapped.push(cur);
+
+              wrapped.forEach((wLine) => {
+                const showChar = state.styleMode !== 'dictation';
+                const topCells = wLine.map(({ tk, tokIdx, x, w }) => {
+                  if (tk.type === 'punct') {
+                    return { kind: 'punct', x, w, char: tk.char, pinyin: '', showChar: true, showPinyin: false, editRef: null };
+                  }
+                  return {
+                    kind: 'box', x, w, char: tk.char, pinyin: tk.pinyin,
+                    showChar, showPinyin: state.showPinyin,
+                    editRef: { lineIdx, segIdx, tokIdx }
+                  };
+                });
+                visualRows.push({ height: rowH, isCompactBlankRow: false, cells: topCells });
+
+                if (state.styleMode === 'example-copy' && state.wordRepeats > 0) {
+                  for (let rep = 0; rep < state.wordRepeats; rep++) {
+                    const blankCells = wLine.map(({ tk, x, w }) => {
+                      if (tk.type === 'punct') {
+                        return { kind: 'punct', x, w, char: tk.char, pinyin: '', showChar: true, showPinyin: false, editRef: null };
+                      }
+                      return { kind: 'box', x, w, char: tk.char, pinyin: '', showChar: false, showPinyin: false, editRef: null };
+                    });
+                    visualRows.push({ height: bs, isCompactBlankRow: true, cells: blankCells });
+                  }
+                }
+              });
+              return;
+            }
+
+            // Build block cells for char / word / paren
+            const blockCells = [];
+            let bw = 0;
+
+            if (seg.kind === 'char') {
+              const tk = seg.tokens[0];
+              const totalBoxes = state.styleMode === 'example-copy' ? (1 + state.charBlanks) : 1;
+              for (let b = 0; b < totalBoxes; b++) {
+                const showChar = (state.styleMode === 'trace') || (state.styleMode === 'example-copy' && b === 0);
+                blockCells.push({
+                  kind: 'box',
+                  x: b * (bs + boxGap),
+                  w: bs,
+                  char: tk.char,
+                  pinyin: b === 0 ? tk.pinyin : '',
+                  showChar,
+                  showPinyin: b === 0 && state.showPinyin,
+                  editRef: b === 0 ? { lineIdx, segIdx, tokIdx: 0 } : null
+                });
+              }
+              bw = totalBoxes * bs + (totalBoxes - 1) * boxGap;
+            } else if (seg.kind === 'paren') {
+              let bx = 0;
+              seg.tokens.forEach((tk, tokIdx) => {
+                if (tk.type === 'prompt') {
+                  blockCells.push({
+                    kind: 'prompt', x: bx, w: promptW, char: tk.char, pinyin: '',
+                    showChar: true, showPinyin: false, editRef: null
+                  });
+                  bx += promptW + 2;
+                } else if (tk.type === 'punct') {
+                  blockCells.push({
+                    kind: 'punct', x: bx, w: punctW, char: tk.char, pinyin: '',
+                    showChar: true, showPinyin: false, editRef: null
+                  });
+                  bx += punctW + 2;
+                } else {
+                  const showChar = state.styleMode === 'trace';
+                  blockCells.push({
+                    kind: 'box', x: bx, w: bs, char: tk.char, pinyin: tk.pinyin,
+                    showChar, showPinyin: state.showPinyin,
+                    editRef: { lineIdx, segIdx, tokIdx }
+                  });
+                  bx += bs + boxGap;
+                }
+              });
+              bw = Math.max(0, bx - 2);
             } else {
-              rows.push(currentRow);
-              currentRow = [{ item, index: idx }];
-              currentW = groupW;
+              // word / idiom
+              const repeats = state.styleMode === 'example-copy' ? (1 + state.wordRepeats) : 1;
+              const wordW = seg.tokens.length * bs + (seg.tokens.length - 1) * boxGap;
+              let bx = 0;
+              for (let r = 0; r < repeats; r++) {
+                const showChar = (state.styleMode === 'trace') || (state.styleMode === 'example-copy' && r === 0);
+                seg.tokens.forEach((tk, tokIdx) => {
+                  blockCells.push({
+                    kind: 'box',
+                    x: bx + tokIdx * (bs + boxGap),
+                    w: bs,
+                    char: tk.char,
+                    pinyin: r === 0 ? tk.pinyin : '',
+                    showChar,
+                    showPinyin: r === 0 && state.showPinyin,
+                    editRef: r === 0 ? { lineIdx, segIdx, tokIdx } : null
+                  });
+                });
+                bx += wordW + 10;
+              }
+              bw = Math.max(0, bx - 10);
+            }
+
+            // Place block into current flow row or wrap
+            const need = curFlowCells.length === 0 ? bw : groupGapX + bw;
+            if (curFlowX + need <= CONTENT_W || curFlowCells.length === 0) {
+              const offset = curFlowCells.length === 0 ? 0 : curFlowX + groupGapX;
+              blockCells.forEach(c => curFlowCells.push({ ...c, x: c.x + offset }));
+              curFlowX = offset + bw;
+            } else {
+              flushFlow();
+              blockCells.forEach(c => curFlowCells.push({ ...c }));
+              curFlowX = bw;
             }
           });
-          if (currentRow.length > 0) rows.push(currentRow);
-        }
 
-        // Paginate rows into A4 pages
-        const headerH = 42 + (state.showMeta ? 34 : 12);
-        const footerH = 24;
-        const firstPageAvailH = A4_H - PAD_TOP - PAD_BOTTOM - headerH - footerH;
-        const nextPageAvailH = A4_H - PAD_TOP - PAD_BOTTOM - 32 - footerH;
-
-        const pages = [];
-        let curPageRows = [];
-        let curY = 0;
-        let pageIdx = 0;
-
-        rows.forEach((row) => {
-          const avail = pageIdx === 0 ? firstPageAvailH : nextPageAvailH;
-          const stepH = curPageRows.length === 0 ? rowH : rowGapY + rowH;
-          if (curY + stepH > avail && curPageRows.length > 0) {
-            pages.push({ rows: curPageRows, isFirst: pageIdx === 0 });
-            pageIdx++;
-            curPageRows = [row];
-            curY = rowH;
-          } else {
-            curPageRows.push(row);
-            curY += stepH;
-          }
+          flushFlow();
         });
 
-        if (curPageRows.length > 0 || pages.length === 0) {
-          pages.push({ rows: curPageRows, isFirst: pageIdx === 0 });
+        // Paginate visualRows into A4 pages
+        const headerH = 42 + (state.showMeta ? 34 : 12);
+        const footerH = 24;
+        const firstAvail = A4_H - PAD_TOP - PAD_BOTTOM - headerH - footerH;
+        const nextAvail = A4_H - PAD_TOP - PAD_BOTTOM - 32 - footerH;
+
+        const pages = [];
+        let curRows = [], curY = 0, pIdx = 0;
+        visualRows.forEach((r) => {
+          const avail = pIdx === 0 ? firstAvail : nextAvail;
+          const gap = curRows.length === 0 ? 0 : (r.isCompactBlankRow ? 4 : rowGapY);
+          if (curY + gap + r.height > avail && curRows.length > 0) {
+            pages.push({ rows: curRows, isFirst: pIdx === 0 });
+            pIdx++;
+            curRows = [{ ...r, gapBefore: 0 }];
+            curY = r.height;
+          } else {
+            curRows.push({ ...r, gapBefore: gap });
+            curY += gap + r.height;
+          }
+        });
+        if (curRows.length > 0 || pages.length === 0) {
+          pages.push({ rows: curRows, isFirst: pIdx === 0 });
         }
 
-        return {
-          pages,
-          metrics: { boxSize, boxGap, pinyinH, pinyinGap, rowGapY, groupGapX, groupW, rowH }
-        };
+        return { pages, metrics: { boxSize: bs, pinyinH, pinyinGap } };
       }
 
       function renderPreview() {
-        const chars = extractChineseChars(hanziInput.value);
-        charCountEl.textContent = `共 ${chars.length} 个汉字`;
-
         const { pages, metrics } = buildPagesLayout();
         const palette = getGridPalette();
+        const fontStack = getFontStack();
         pageSummaryEl.textContent = `共 ${pages.length} 页`;
-
         pagesContainer.innerHTML = '';
 
-        if (state.items.length === 0) {
+        if (state.totalUnits === 0) {
           const emptyPage = document.createElement('div');
           emptyPage.className = 'a4-page-wrapper items-center justify-center text-slate-400';
-          emptyPage.innerHTML = '<div class="text-center space-y-2"><p class="text-lg font-medium text-slate-500">暂无汉字</p><p class="text-sm">请在左侧输入框中输入汉字，然后点击「生成默写」</p></div>';
+          emptyPage.innerHTML = '<div class="text-center space-y-2"><p class="text-lg font-medium text-slate-500">暂无内容</p><p class="text-sm">请在左侧输入汉字、词语或句子，然后点击「生成默写」</p></div>';
           pagesContainer.appendChild(emptyPage);
           scalePreviewToFit();
           return;
@@ -631,7 +725,6 @@
           const pageEl = document.createElement('div');
           pageEl.className = 'a4-page-wrapper';
 
-          // Header
           if (page.isFirst) {
             const headerEl = document.createElement('div');
             headerEl.className = 'mb-5';
@@ -654,30 +747,29 @@
             pageEl.appendChild(subHeader);
           }
 
-          // Rows container
           const rowsWrap = document.createElement('div');
           rowsWrap.className = 'flex-1 flex flex-col';
-          rowsWrap.style.gap = `${metrics.rowGapY}px`;
 
-          page.rows.forEach((row) => {
+          page.rows.forEach((r) => {
             const rowEl = document.createElement('div');
-            rowEl.className = 'flex items-start';
-            rowEl.style.gap = `${metrics.groupGapX}px`;
+            rowEl.className = 'relative w-full';
+            rowEl.style.height = `${r.height}px`;
+            rowEl.style.marginTop = `${r.gapBefore}px`;
 
-            row.forEach(({ item, index }) => {
-              const groupEl = document.createElement('div');
-              groupEl.className = 'flex flex-col';
+            const hasTopPinyin = !r.isCompactBlankRow && state.showPinyin;
+            const boxTopOffset = hasTopPinyin ? (metrics.pinyinH + metrics.pinyinGap) : 0;
 
-              // Pinyin row above the first box
-              if (state.showPinyin) {
+            r.cells.forEach((cell) => {
+              if (cell.showPinyin) {
                 const pyWrap = document.createElement('div');
-                pyWrap.className = 'pinyin-box';
-                pyWrap.style.width = `${metrics.boxSize}px`;
+                pyWrap.className = 'pinyin-box absolute top-0';
+                pyWrap.style.left = `${cell.x}px`;
+                pyWrap.style.width = `${cell.w}px`;
                 pyWrap.style.height = `${metrics.pinyinH}px`;
-                pyWrap.style.marginBottom = `${metrics.pinyinGap}px`;
                 pyWrap.title = '点击修改拼音';
-                pyWrap.addEventListener('click', () => openPinyinModal(index));
-
+                if (cell.editRef) {
+                  pyWrap.addEventListener('click', () => openPinyinModal(cell.editRef, cell.char, cell.pinyin));
+                }
                 if (state.showPinyinLines) {
                   pyWrap.innerHTML += `
                     <svg class="pinyin-lines" viewBox="0 0 100 26" preserveAspectRatio="none">
@@ -688,27 +780,21 @@
                     </svg>
                   `;
                 }
-
                 const pyText = document.createElement('span');
                 pyText.className = 'pinyin-text';
-                pyText.style.fontSize = `${Math.max(12, Math.round(metrics.boxSize * 0.25))}px`;
-                pyText.textContent = item.pinyin;
+                pyText.style.fontSize = `${Math.max(11, Math.round(cell.w * 0.24))}px`;
+                pyText.textContent = cell.pinyin;
                 pyWrap.appendChild(pyText);
-                groupEl.appendChild(pyWrap);
+                rowEl.appendChild(pyWrap);
               }
 
-              // Tianzige boxes row: 1 red example + N blank
-              const boxesRow = document.createElement('div');
-              boxesRow.className = 'flex items-center';
-              boxesRow.style.gap = `${metrics.boxGap}px`;
-
-              const total = 1 + state.blankCount;
-              for (let b = 0; b < total; b++) {
+              if (cell.kind === 'box') {
                 const box = document.createElement('div');
-                box.className = 'tianzige';
-                box.style.width = `${metrics.boxSize}px`;
+                box.className = 'tianzige absolute';
+                box.style.left = `${cell.x}px`;
+                box.style.top = `${boxTopOffset}px`;
+                box.style.width = `${cell.w}px`;
                 box.style.height = `${metrics.boxSize}px`;
-
                 box.innerHTML = `
                   <svg class="grid-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <rect x="0.75" y="0.75" width="98.5" height="98.5" fill="none" stroke="${palette.border}" stroke-width="1.5"/>
@@ -716,22 +802,29 @@
                     <line x1="1" y1="50" x2="99" y2="50" stroke="${palette.dash}" stroke-width="1" stroke-dasharray="3,3"/>
                   </svg>
                 `;
-
-                if (b === 0) {
+                if (cell.showChar) {
                   const glyph = document.createElement('span');
                   glyph.className = 'char-glyph';
-                  glyph.style.fontFamily = getFontStack();
+                  glyph.style.fontFamily = fontStack;
                   glyph.style.color = palette.exampleText;
                   glyph.style.fontSize = `${Math.round(metrics.boxSize * 0.72)}px`;
-                  glyph.textContent = item.char;
+                  glyph.textContent = cell.char;
                   box.appendChild(glyph);
                 }
-
-                boxesRow.appendChild(box);
+                rowEl.appendChild(box);
+              } else {
+                const span = document.createElement('div');
+                span.className = 'absolute flex items-center justify-center select-none';
+                span.style.left = `${cell.x}px`;
+                span.style.top = `${boxTopOffset}px`;
+                span.style.width = `${cell.w}px`;
+                span.style.height = `${metrics.boxSize}px`;
+                span.style.fontFamily = fontStack;
+                span.style.fontSize = `${Math.round(metrics.boxSize * 0.56)}px`;
+                span.style.color = '#1E293B';
+                span.textContent = cell.char;
+                rowEl.appendChild(span);
               }
-
-              groupEl.appendChild(boxesRow);
-              rowEl.appendChild(groupEl);
             });
 
             rowsWrap.appendChild(rowEl);
@@ -739,10 +832,9 @@
 
           pageEl.appendChild(rowsWrap);
 
-          // Footer
           const footerEl = document.createElement('div');
           footerEl.className = 'mt-auto pt-3 flex items-center justify-between text-[11px] text-slate-400';
-          footerEl.innerHTML = `<span>共 ${state.items.length} 字 · 每字 ${state.blankCount} 格练习</span><span>第 ${pIdx + 1} / ${pages.length} 页</span>`;
+          footerEl.innerHTML = `<span>共 ${state.totalUnits} 项练习</span><span>第 ${pIdx + 1} / ${pages.length} 页</span>`;
           pageEl.appendChild(footerEl);
 
           pagesContainer.appendChild(pageEl);
@@ -755,7 +847,7 @@
         const vw = a4Viewport.clientWidth;
         const wrappers = pagesContainer.querySelectorAll('.a4-page-wrapper');
         if (vw < A4_W + 16) {
-          const scale = Math.max(0.35, (vw - 8) / A4_W);
+          const scale = Math.max(0.35, (vw - 12) / A4_W);
           wrappers.forEach((el) => {
             el.style.transform = `scale(${scale})`;
             el.style.marginBottom = `${24 - A4_H * (1 - scale)}px`;
@@ -768,28 +860,22 @@
         }
       }
 
-      // Render high-res A4 Canvas for PNG & PDF Export
       function renderPageToCanvas(page, pIdx, totalPages, metrics) {
         const canvas = document.createElement('canvas');
         canvas.width = EXPORT_W;
         canvas.height = EXPORT_H;
         const ctx = canvas.getContext('2d');
-
-        // White A4 background
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
-
-        const scaleX = EXPORT_W / A4_W;
-        const scaleY = EXPORT_H / A4_H;
-        ctx.scale(scaleX, scaleY);
+        ctx.scale(EXPORT_W / A4_W, EXPORT_H / A4_H);
 
         const palette = getGridPalette();
+        const fontStack = getFontStack();
         let curY = PAD_TOP;
 
-        // Header
         if (page.isFirst) {
           ctx.fillStyle = '#1E293B';
-          ctx.font = 'bold 24px "KaiTi", "STKaiti", "Songti SC", "Microsoft YaHei", serif';
+          ctx.font = 'bold 24px "Kaiyuan Kai SC", "LXGW WenKai", "KaiTi", "Songti SC", serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           ctx.fillText(state.title || '汉字拼音默写练习', A4_W / 2, curY);
@@ -799,10 +885,8 @@
             ctx.fillStyle = '#475569';
             ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
             ctx.textAlign = 'left';
-            const metaLabels = ['班级：______________', '姓名：______________', '日期：______________', '得分：________'];
-            const step = CONTENT_W / 4;
-            metaLabels.forEach((lbl, i) => {
-              ctx.fillText(lbl, PAD_X + i * step, curY);
+            ['班级：______________', '姓名：______________', '日期：______________', '得分：________'].forEach((lbl, i) => {
+              ctx.fillText(lbl, PAD_X + i * (CONTENT_W / 4), curY);
             });
             curY += 20;
             ctx.strokeStyle = '#D6D3D1';
@@ -825,7 +909,6 @@
           ctx.fillText(`第 ${pIdx + 1} 页`, A4_W - PAD_X, curY);
           curY += 20;
           ctx.strokeStyle = '#E7E5E4';
-          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(PAD_X, curY);
           ctx.lineTo(A4_W - PAD_X, curY);
@@ -833,113 +916,97 @@
           curY += 16;
         }
 
-        // Rows
-        page.rows.forEach((row) => {
-          let curX = PAD_X;
+        page.rows.forEach((r) => {
+          curY += r.gapBefore;
+          const hasTopPinyin = !r.isCompactBlankRow && state.showPinyin;
+          const boxTopY = curY + (hasTopPinyin ? (metrics.pinyinH + metrics.pinyinGap) : 0);
 
-          row.forEach(({ item }) => {
-            let boxTopY = curY;
-
-            // Pinyin
-            if (state.showPinyin) {
+          r.cells.forEach((cell) => {
+            const cx = PAD_X + cell.x;
+            if (cell.showPinyin) {
               if (state.showPinyinLines) {
-                const lineOffsets = [2, 9, 17, 24];
-                lineOffsets.forEach((off, li) => {
+                [2, 9, 17, 24].forEach((off, li) => {
                   ctx.save();
                   ctx.strokeStyle = (li === 0 || li === 3) ? palette.pinyinLine : palette.pinyinMid;
                   ctx.lineWidth = (li === 0 || li === 3) ? 0.8 : 0.7;
                   if (li === 1 || li === 2) ctx.setLineDash([2, 2]);
                   ctx.beginPath();
-                  ctx.moveTo(curX, curY + off);
-                  ctx.lineTo(curX + metrics.boxSize, curY + off);
+                  ctx.moveTo(cx, curY + off);
+                  ctx.lineTo(cx + cell.w, curY + off);
                   ctx.stroke();
                   ctx.restore();
                 });
               }
-
               ctx.fillStyle = '#334155';
-              const pyFontSize = Math.max(12, Math.round(metrics.boxSize * 0.25));
-              ctx.font = `${pyFontSize}px Arial, "Helvetica Neue", sans-serif`;
+              ctx.font = `${Math.max(11, Math.round(cell.w * 0.24))}px Arial, "Helvetica Neue", sans-serif`;
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(item.pinyin, curX + metrics.boxSize / 2, curY + metrics.pinyinH / 2);
-
-              boxTopY += metrics.pinyinH + metrics.pinyinGap;
+              ctx.fillText(cell.pinyin, cx + cell.w / 2, curY + metrics.pinyinH / 2);
             }
 
-            // Boxes
-            const total = 1 + state.blankCount;
-            for (let b = 0; b < total; b++) {
-              const bx = curX + b * (metrics.boxSize + metrics.boxGap);
-              const by = boxTopY;
+            if (cell.kind === 'box') {
               const bs = metrics.boxSize;
-
-              // Outer border
               ctx.strokeStyle = palette.border;
               ctx.lineWidth = 1.2;
               ctx.setLineDash([]);
-              ctx.strokeRect(bx, by, bs, bs);
+              ctx.strokeRect(cx, boxTopY, cell.w, bs);
 
-              // Inner dashed crosshair
               ctx.save();
               ctx.strokeStyle = palette.dash;
               ctx.lineWidth = 0.8;
               ctx.setLineDash([3, 3]);
               ctx.beginPath();
-              ctx.moveTo(bx + bs / 2, by + 1);
-              ctx.lineTo(bx + bs / 2, by + bs - 1);
-              ctx.moveTo(bx + 1, by + bs / 2);
-              ctx.lineTo(bx + bs - 1, by + bs / 2);
+              ctx.moveTo(cx + cell.w / 2, boxTopY + 1);
+              ctx.lineTo(cx + cell.w / 2, boxTopY + bs - 1);
+              ctx.moveTo(cx + 1, boxTopY + bs / 2);
+              ctx.lineTo(cx + cell.w - 1, boxTopY + bs / 2);
               ctx.stroke();
               ctx.restore();
 
-              // Red example character in first box
-              if (b === 0) {
+              if (cell.showChar) {
                 ctx.fillStyle = palette.exampleText;
-                const charFontSize = Math.round(bs * 0.72);
-                ctx.font = `500 ${charFontSize}px ${getFontStack()}`;
+                ctx.font = `500 ${Math.round(bs * 0.72)}px ${fontStack}`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(item.char, bx + bs / 2, by + bs / 2 + bs * 0.03);
+                ctx.fillText(cell.char, cx + cell.w / 2, boxTopY + bs / 2 + bs * 0.03);
               }
+            } else {
+              ctx.fillStyle = '#1E293B';
+              ctx.font = `500 ${Math.round(metrics.boxSize * 0.56)}px ${fontStack}`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(cell.char, cx + cell.w / 2, boxTopY + metrics.boxSize / 2);
             }
-
-            curX += metrics.groupW + metrics.groupGapX;
           });
 
-          curY += metrics.rowH + metrics.rowGapY;
+          curY += r.height;
         });
 
-        // Footer
         ctx.fillStyle = '#94A3B8';
         ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
         ctx.textBaseline = 'bottom';
         ctx.textAlign = 'left';
-        ctx.fillText(`共 ${state.items.length} 字 · 每字 ${state.blankCount} 格练习`, PAD_X, A4_H - PAD_BOTTOM + 12);
+        ctx.fillText(`共 ${state.totalUnits} 项练习`, PAD_X, A4_H - PAD_BOTTOM + 12);
         ctx.textAlign = 'right';
         ctx.fillText(`第 ${pIdx + 1} / ${totalPages} 页`, A4_W - PAD_X, A4_H - PAD_BOTTOM + 12);
-
         return canvas;
       }
 
       async function exportA4Images() {
-        if (state.items.length === 0) {
-          showToast('请先输入汉字并生成默写');
-          return;
-        }
+        if (state.totalUnits === 0) { showToast('请先输入内容并生成默写'); return; }
         if (document.fonts && document.fonts.ready) {
           try { await document.fonts.ready; } catch (e) {}
         }
         const { pages, metrics } = buildPagesLayout();
         pages.forEach((page, idx) => {
           const canvas = renderPageToCanvas(page, idx, pages.length, metrics);
-          const dataUrl = canvas.toDataURL('image/png');
+          const url = canvas.toDataURL('image/png');
           setTimeout(() => {
             const link = document.createElement('a');
             link.download = pages.length > 1
               ? `${state.title || '汉字默写'}_第${idx + 1}页_A4.png`
               : `${state.title || '汉字默写'}_A4.png`;
-            link.href = dataUrl;
+            link.href = url;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -949,43 +1016,31 @@
       }
 
       async function exportPdf() {
-        if (state.items.length === 0) {
-          showToast('请先输入汉字并生成默写');
-          return;
-        }
+        if (state.totalUnits === 0) { showToast('请先输入内容并生成默写'); return; }
         if (document.fonts && document.fonts.ready) {
           try { await document.fonts.ready; } catch (e) {}
         }
         if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('PDF 库加载中，正在为您调用系统打印另存为 PDF');
+          showToast('PDF 组件加载中，正在调用系统打印');
           window.print();
           return;
         }
         const { pages, metrics } = buildPagesLayout();
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: 'portrait',
-          unit: 'mm',
-          format: 'a4'
-        });
-
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         pages.forEach((page, idx) => {
           if (idx > 0) pdf.addPage('a4', 'portrait');
           const canvas = renderPageToCanvas(page, idx, pages.length, metrics);
-          const imgData = canvas.toDataURL('image/jpeg', 0.96);
-          pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
         });
-
         pdf.save(`${state.title || '汉字拼音默写练习'}.pdf`);
         showToast(`已导出 PDF（共 ${pages.length} 页 A4）`);
       }
 
-      // Modal for editing Pinyin
-      function openPinyinModal(index) {
-        state.editingIndex = index;
-        const item = state.items[index];
-        modalChar.textContent = item.char;
-        modalInput.value = item.pinyin;
+      function openPinyinModal(editRef, ch, curPy) {
+        state.editingTarget = editRef;
+        modalChar.textContent = ch;
+        modalInput.value = curPy;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         setTimeout(() => modalInput.focus(), 50);
@@ -994,12 +1049,14 @@
       function closePinyinModal() {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-        state.editingIndex = -1;
+        state.editingTarget = null;
       }
 
       modalSave.addEventListener('click', () => {
-        if (state.editingIndex >= 0 && state.items[state.editingIndex]) {
-          state.items[state.editingIndex].pinyin = modalInput.value.trim();
+        const ref = state.editingTarget;
+        const val = modalInput.value.trim();
+        if (ref && state.lines[ref.lineIdx] && state.lines[ref.lineIdx][ref.segIdx]) {
+          state.lines[ref.lineIdx][ref.segIdx].tokens[ref.tokIdx].pinyin = val;
           renderPreview();
           showToast('拼音已更新');
         }
@@ -1013,65 +1070,43 @@
       modalClose.addEventListener('click', closePinyinModal);
       modalCancel.addEventListener('click', closePinyinModal);
 
-      // Event Listeners
-      hanziInput.addEventListener('input', () => {
-        const chars = extractChineseChars(hanziInput.value);
-        charCountEl.textContent = `共 ${chars.length} 个汉字`;
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          hanziInput.value = btn.getAttribute('data-text') || '';
+          parseInput();
+          renderPreview();
+        });
       });
 
       btnGenerate.addEventListener('click', () => {
-        const chars = extractChineseChars(hanziInput.value);
-        if (chars.length === 0) {
-          showToast('请输入至少一个汉字');
-          state.items = [];
-          renderPreview();
-          return;
-        }
-        computeItems(hanziInput.value);
+        parseInput();
         renderPreview();
-        showToast(`已生成 ${chars.length} 个汉字的默写单`);
+        showToast(`已生成 ${state.totalUnits} 项默写内容`);
       });
 
       btnClear.addEventListener('click', () => {
         hanziInput.value = '';
-        state.items = [];
+        parseInput();
         renderPreview();
         hanziInput.focus();
       });
 
-      document.querySelectorAll('.sample-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          hanziInput.value = btn.getAttribute('data-text') || '';
-          computeItems(hanziInput.value);
-          renderPreview();
-        });
+      styleModeSelect.addEventListener('change', (e) => {
+        state.styleMode = e.target.value;
+        copySettings.classList.toggle('hidden', state.styleMode !== 'example-copy');
+        renderPreview();
       });
 
-      function updateBlankCount(val) {
-        const clamped = Math.max(1, Math.min(11, val));
-        state.blankCount = clamped;
-        blankRange.value = clamped;
-        blankValEl.textContent = clamped;
-        blankHintEl.textContent = clamped;
+      charBlankRange.addEventListener('input', (e) => {
+        state.charBlanks = parseInt(e.target.value, 10);
+        charBlankVal.textContent = state.charBlanks;
         renderPreview();
-      }
+      });
 
-      blankRange.addEventListener('input', (e) => updateBlankCount(parseInt(e.target.value, 10)));
-      btnBlankDec.addEventListener('click', () => updateBlankCount(state.blankCount - 1));
-      btnBlankInc.addEventListener('click', () => updateBlankCount(state.blankCount + 1));
-
-      document.querySelectorAll('.layout-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.layoutMode = btn.getAttribute('data-layout');
-          document.querySelectorAll('.layout-btn').forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('bg-white', active);
-            b.classList.toggle('text-slate-800', active);
-            b.classList.toggle('shadow-sm', active);
-            b.classList.toggle('text-slate-500', !active);
-          });
-          renderPreview();
-        });
+      wordRepeatRange.addEventListener('input', (e) => {
+        state.wordRepeats = parseInt(e.target.value, 10);
+        wordRepeatVal.textContent = state.wordRepeats;
+        renderPreview();
       });
 
       document.querySelectorAll('.color-btn').forEach((btn) => {
@@ -1088,61 +1123,30 @@
         });
       });
 
-      boxSizeSelect.addEventListener('change', (e) => {
-        state.boxSizeMode = e.target.value;
-        renderPreview();
-      });
-
+      boxSizeSelect.addEventListener('change', (e) => { state.boxSize = parseInt(e.target.value, 10); renderPreview(); });
       fontSelect.addEventListener('change', async (e) => {
         state.fontKey = e.target.value;
         renderPreview();
         if (document.fonts && document.fonts.ready) {
-          try {
-            await document.fonts.ready;
-            renderPreview();
-          } catch (err) {}
+          try { await document.fonts.ready; renderPreview(); } catch (err) {}
         }
       });
-
-      titleInput.addEventListener('input', (e) => {
-        state.title = e.target.value;
-        renderPreview();
-      });
-
-      togglePinyin.addEventListener('change', (e) => {
-        state.showPinyin = e.target.checked;
-        renderPreview();
-      });
-
-      togglePinyinLines.addEventListener('change', (e) => {
-        state.showPinyinLines = e.target.checked;
-        renderPreview();
-      });
-
-      toggleMeta.addEventListener('change', (e) => {
-        state.showMeta = e.target.checked;
-        renderPreview();
-      });
+      titleInput.addEventListener('input', (e) => { state.title = e.target.value; renderPreview(); });
+      togglePinyin.addEventListener('change', (e) => { state.showPinyin = e.target.checked; renderPreview(); });
+      togglePinyinLines.addEventListener('change', (e) => { state.showPinyinLines = e.target.checked; renderPreview(); });
+      toggleMeta.addEventListener('change', (e) => { state.showMeta = e.target.checked; renderPreview(); });
 
       btnExportPng.addEventListener('click', exportA4Images);
       btnExportPdf.addEventListener('click', exportPdf);
       btnPrint.addEventListener('click', () => window.print());
-
       window.addEventListener('resize', scalePreviewToFit);
 
       function escapeHtml(str) {
-        return str.replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[m]));
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
       }
 
-      // Initialize on load
       window.addEventListener('load', () => {
-        computeItems(hanziInput.value);
+        parseInput();
         renderPreview();
       });
     })();
