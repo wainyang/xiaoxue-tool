@@ -9,14 +9,15 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background-color: #F6F4EF;
+      background-color: #F7F5F0;
+      background-image: radial-gradient(at 8% 0%, rgba(217, 56, 41, 0.05) 0px, transparent 45%), radial-gradient(at 92% 4%, rgba(124, 58, 237, 0.05) 0px, transparent 45%);
       color: #1E293B;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+  <header class="bg-white/80 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <a href="../index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-600 transition mr-1">← 合集</a>
@@ -37,7 +38,7 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
     <!-- Mode 1: Interactive Table -->
     <section id="view-table" class="space-y-4">
-      <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="bg-white rounded-3xl border border-stone-200/90 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div class="text-sm text-slate-700">
           当前口诀：<span id="spoken-banner" class="font-bold text-amber-600 text-base ml-1">点击下方任意算式听读音</span>
         </div>
@@ -60,7 +61,7 @@
 
     <!-- Mode 2: Quiz -->
     <section id="view-quiz" class="hidden max-w-lg mx-auto">
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-6 text-center">
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 space-y-6 text-center">
         <div class="flex items-center justify-between text-xs text-slate-500">
           <span>进度：<strong id="quiz-progress" class="text-slate-800">1 / 10</strong></span>
           <span>答对：<strong id="quiz-score" class="text-emerald-600">0</strong></span>
